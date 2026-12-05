@@ -29,17 +29,17 @@
     "link": "/research/aligned-causal-representations/"
   },
   {
-    "title": "Automatic Marker Extraction for Amyloidosis Quantification",
+    "title": "Machine Learning-Based Risk Screening for Cardiac Amyloidosis via Multi-Center Electronic Health Records",
     "date": "2025-01-01",
     "thumbnail": "/assets/images/amylo-detect.jpg",
-    "description": "Designed & implemented automated pipelines for feature extraction from 3D SPECT scans with the help of deep learning models.",
-    "link": "https://jnm.snmjournals.org/content/66/supplement_1/251274"
+    "description": "Multicenter machine learning development and validation study for cardiac amyloidosis risk screening from electronic health records, with a deployed web tool for external batch predictions (PLOS Digital Health).",
+    "link": "https://doi.org/10.1371/journal.pdig.0001637"
   },
   {
     "title": "Automatic Marker Extraction for Amyloidosis Quantification",
     "date": "2024-08-01",
     "thumbnail": "/assets/images/2D-CT-SPECT.png",
     "description": "Designed & implemented automated pipelines for feature extraction from 3D SPECT scans with the help of deep learning models.",
-    "link": "https://jnm.snmjournals.org/content/66/supplement_1/251305"
+    "link": "https://doi.org/10.1007/s00259-025-07673-6"
   }
 ]

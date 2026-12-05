@@ -4,7 +4,7 @@
   if (!grid) return;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   try {
-    const res = await fetch('/research/manifest.json?v=20261118b');
+    const res = await fetch('/research/manifest.json?v=20261205a');
     const items = await res.json();
     grid.innerHTML = items.map(item => {
       const hasValidLink = item.link && item.link !== '#' && item.link.trim() !== '';
