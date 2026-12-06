@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Part 2. What can we learn from past spending? — Markus' Website</title>
+		<meta name="description" content="See what demand, overlapping campaigns, and nearly constant budgets can hide in historical data." />
+		<link rel="canonical" href="https://markusstefan.github.io/blog/mmm/part-2/" />
+		<link rel="stylesheet" href="/blog/mmm/series.css" />
+		<link rel="stylesheet" href="/assets/css/styles.css" />
+		<script defer src="/assets/js/main.js"></script>
+	</head>
+	<body id="top">
+		<header class="site-header reveal">
+			<a class="logo" href="/" aria-label="Home">M</a>
+			<nav class="site-nav">
+				<a href="/">About</a>
+				<a href="/blog/">Blog</a>
+				<a href="/research/">Research</a>
+				<a href="/projects/">Projects</a>
+				<a href="/cv/">CV</a>
+			</nav>
+			<div class="socials">
+				<button class="style-toggle" id="styleToggle" type="button" aria-pressed="false" title="Switch to nostalgic old-school HTML style">retro</button>
+				<a href="https://www.linkedin.com/in/markus-k%C3%B6fler/" aria-label="LinkedIn" target="_blank" rel="noopener" title="LinkedIn">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.5h4V24h-4V8.5zm7.5 0h3.8v2.1h.1c.5-1 1.8-2.1 3.7-2.1 4 0 4.7 2.6 4.7 6V24h-4v-7.3c0-1.8 0-4.2-2.6-4.2-2.6 0-3 2-3 4V24H8V8.5z"/></svg>
+				</a>
+				<a href="https://github.com/MarkusStefan" aria-label="GitHub" target="_blank" rel="noopener" title="GitHub">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.77 5.46.77 11.73c0 4.93 3.19 9.12 7.62 10.6.56.1.77-.24.77-.54v-2c-3.1.68-3.76-1.33-3.76-1.33-.5-1.26-1.2-1.6-1.2-1.6-.98-.67.07-.66.07-.66 1.08.08 1.65 1.11 1.65 1.11.96 1.65 2.5 1.18 3.11.9.1-.7.37-1.18.68-1.45-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.43-2.2 1.12-2.98-.11-.28-.49-1.4.1-2.92 0 0 .93-.3 3.05 1.14.88-.25 1.83-.37 2.77-.37.94 0 1.89.12 2.77.37 2.12-1.44 3.05-1.14 3.05-1.14.59 1.52.21 2.64.1 2.92.69.78 1.12 1.76 1.12 2.98 0 4.3-2.62 5.23-5.12 5.5.38.33.72.98.72 1.98v2.94c0 .3.21.65.77.54 4.43-1.48 7.62-5.67 7.62-10.6C23.23 5.46 18.27.5 12 .5z"/></svg>
+				</a>
+						<a href="https://medium.com/@markus.koefler11" aria-label="Medium" target="_blank" rel="noopener" title="Medium">
+							<svg viewBox="0 0 1043.63 592.71" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M588.67 296.5c0 163.75-131.6 296.5-294.33 296.5S0 460.25 0 296.5 131.6 0 294.34 0s294.33 132.75 294.33 296.5zM761.2 296.5c0 152.63-65.8 276.4-146.96 276.4-81.16 0-146.97-123.77-146.97-276.4S533.08 20.1 614.24 20.1c81.15 0 146.96 123.77 146.96 276.4zM1043.63 296.5c0 135.22-29.3 244.76-65.45 244.76-36.16 0-65.46-109.54-65.46-244.76S942.02 51.74 978.18 51.74c36.15 0 65.45 109.54 65.45 244.76z"/></svg>
+						</a>
+				<a href="https://www.kaggle.com/markuskfler" aria-label="Kaggle" target="_blank" rel="noopener" title="Kaggle">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 3h4v7.59l6.29-6.3L15 5.7 8.41 12 15 18.3l-1.71 1.41L7 13.41V21H3V3z"/></svg>
+				</a>
+			</div>
+		</header>
+
+		<main class="content narrow">
+			<article class="reveal mmm-article"><nav class="mmm-nav" aria-label="Series navigation"><a href="/blog/mmm/">Series overview</a><a href="/blog/mmm/part-1/">Part 1</a><a href="/blog/mmm/part-2/" aria-current="page">Part 2</a><a href="/blog/mmm/part-3/">Part 3</a><a href="/blog/mmm/part-4/">Part 4</a></nav>
+				<h1>Part 2. What can we learn from past spending?</h1>
+
+				<div class="post-body"><p>If Search spending rises whenever sales rise, should you give Search more money? It depends on why the spending went up. The team may have chosen to spend more and brought in extra customers. Or customers may already have been more likely to buy, and the team spent more because more of them were searching. Both stories can produce the same pattern in a weekly report.</p>
+<p>This is where learning about causality can make a first MMM feel harder to start. You can still build a regression and learn a lot from it. Start by asking what each result would have to mean for the decision you want to make. An <strong>incremental effect</strong> is the extra outcome caused by a change in activity, compared with what would have happened under a specified alternative. That alternative might be a smaller budget, a paused campaign, or a different allocation. Each is a different question.</p>
+<h2>A third variable can drive both sides</h2>
+<p>On hot days people buy more ice cream and go swimming more often. If you only record ice cream sales and drowning incidents, you might find a strong association. Temperature explains why the two rise together. It is a <strong>confounder</strong> in the comparison because it influences both the input you are studying and the outcome.</p>
+<p>In the toy example below, I generated 120 days in which temperature drives both variables. In a second simulation I assigned ice cream sales independently of temperature, leaving temperature to drive drownings as before. Causal inference texts use the <strong>do operator</strong> to indicate this kind of intervention. We replace the rule that determines a variable. A real price increase could lower sales while warm days still sell more ice cream, so the simulated assignment is a simpler intervention.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p2_fig1_ice_cream_intervention.png" alt="Scatterplots of simulated ice cream sales and drowning incidents under temperature-driven and independent sales assignment"><figcaption>Figure 1. The sample correlation falls from 0.85 to 0.17 when ice cream sales are assigned independently of temperature. In both cases the simulator gives ice cream sales zero effect on drownings.</figcaption></figure>
+<h2>Search can capture demand that another channel created</h2>
+<p>The same pattern can arise when more people are looking for your product. Their interest can increase sales and create more paid-search opportunities. If bids or budgets respond to that interest, Search spending rises too. In that case underlying demand confounds the relationship between Search spend and sales.</p>
+<p>Now add TV to the picture. If TV increases demand, part of its effect on sales may travel through demand and part of that increase may travel through Paid Search. We call a variable a <strong>mediator</strong> when it sits on a path through which an effect is transmitted. Notice how the role depends on the question. Demand confounds the Search-to-sales relationship and mediates part of the TV-to-sales relationship. Controlling for demand can address one question while removing part of the effect you wanted to measure in the other.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p2_fig2_causal_graphs.png" alt="Causal diagrams showing temperature as a common cause and demand as both a common cause and a mediator in marketing"><figcaption>Figure 2. An arrow describes an assumption about what changes when its source changes. The marketing graph makes it possible to trace which paths remain open under different budget decisions.</figcaption></figure>
+<p>In 156 simulated weeks, I fitted sales on TV and Paid Search, with demand omitted. The regression explained <strong>84% of the historical variation</strong>. It attributed <strong>$6.77 in sales to an extra Search dollar</strong>, though Search actually adds <strong>$0.85</strong> in the simulator. The regression rewards Search for tracking the weeks when people were already more likely to buy.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p2_fig3_search_bias.png" alt="Historical regression slopes compared with simulated sales changes when other channel spending is held fixed"><figcaption>Figure 3. The simulator benchmarks hold the other channel’s spending fixed. The TV benchmark still includes sales that flow directly through newly created demand.</figcaption></figure>
+<p>Holding Search fixed is a business choice about what you plan to do. When I add $1k of TV spend in the simulator and hold Search fixed, sales rise by about <strong>$3.92k</strong>. If Search instead follows its usual bidding rule, it spends about <strong>$0.56k more</strong> on average and sales rise by <strong>$4.39k</strong>. The second number is sales per extra TV investment before counting the induced Search cost. In a fixed-budget reallocation, you would have to account for that cost and specify where the money comes from.</p>
+<p>In another run of the same simulated system, I assigned Search spend independently of demand over 60 weeks. The raw correlation with sales fell to <strong>−0.05</strong>. The estimated sales effect was <strong>−0.63 per extra dollar</strong>, with an approximate 95% interval of <strong>−4.10 to 2.83</strong>. The simulator’s true value of <strong>+0.85</strong> is inside that interval. Random assignment gives the comparison a causal interpretation in expectation. With only 60 weeks, there is still considerable noise from all the other changes in sales. That’s a reason to consider the size of the spend contrast, the duration, and the source of outcome noise when you design a real test.</p>
+<h2>Can the model tell the channels apart?</h2>
+<p>Sometimes you can account for the major demand drivers and still have trouble separating two channels. If YouTube and Paid Search always ramp up together, a model can explain a busy week with a large YouTube effect and a small Search effect, or the other way around. The forecasts can look similar for the combinations you’ve seen. A proposal to move money between the two exposes the difference.</p>
+<p>Start with a correlation matrix. It shows which pairs of channels move together. Then look for overlap across several inputs at once. The <strong>variance inflation factor</strong>, or VIF, does this by predicting one input from the others. The calculation is <code>1 / (1 − R²)</code> for that prediction. If the others explain 80% of the input’s variation, its VIF is 5. Under the standard linear model, that corresponds to a fivefold increase in coefficient variance relative to an otherwise comparable design with uncorrelated predictors. Treat values such as 5 and 10 as prompts to investigate. For an MMM, inspect the transformed spend columns and relevant controls too. Adstock and common trends can change the overlap that the regression actually sees.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p2_fig4_collinearity_corr_vif.png" alt="Spend correlations and variance inflation factors for TV, Paid Social, YouTube, and Search"><figcaption>Figure 4. In this simulated design YouTube and Search have a correlation of 0.96 and VIFs of about 14. TV and Social have much less overlap with the other columns.</figcaption></figure>
+<p>With this spend schedule held fixed, I simulated 250 independent sales-noise draws. The fitted YouTube effect was negative in 10% of them despite a positive true effect. A conversation about staggering campaigns may be more valuable here than another round of tuning. Ask whether the teams can vary one channel while keeping the other on its usual schedule.</p>
+<h2>Has this channel ever spent at a different level?</h2>
+<p>A channel can also be hard to estimate on its own. If it always spends exactly $20k a week, its weekly contribution under a linear model is a constant. The regression can shift that amount between the channel and baseline without changing a single prediction. Small deviations from a flat budget provide some information, although they may be tiny relative to normal sales noise.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p2_fig5_constant_spend.png" alt="Width of the middle 95 percent of simulated return estimates as spend becomes flatter"><figcaption>Figure 5. Each point summarizes 250 simulated fits at the stated level of spend variation. The vertical axis measures the spread of those estimates across simulations.</figcaption></figure>
+<p>Here, the middle 95% of fitted slopes spans <strong>0.27</strong> sales dollars per spend dollar at 45% relative variation and <strong>4.21</strong> at 3%. These are repeated-simulation spreads under a particular noise level. In practice I’d ask whether the company can learn from a past spend change, stagger campaigns in different markets, or arrange a short test. A channel can be valuable and still offer very little variation with which to estimate its value.</p>
+<p>For a first MMM, I’d take these findings back to the people who set the budgets. Ask what they knew when they changed spend, what the model can reasonably assume, and whether a different estimate would change the next decision. That gives you a place to start while the strongest causal claims are still open.</p>
+<p><a href="../part-1/">Part 1: Getting started with a regression</a> · <a href="../part-3/">Part 3: Using domain knowledge and experiments</a></p>
+</div>
+			</article>
+		</main>
+
+		<footer class="site-footer reveal">
+			<a class="to-top" href="#top" aria-label="Back to top">Top</a>
+			<span class="sep">•</span>
+			<span>© <span id="year"></span></span>
+			<span class="sep">•</span>
+			<span><a href="mailto:markus.koefler11@gmail.com">markus.koefler11@gmail.com</a><button class="copy" data-copy="markus.koefler11@gmail.com" aria-label="Copy email"></button></span>
+			<span class="sep">•</span>
+			<span><a href="tel:+436503834639">+43 650 3834639</a><button class="copy" data-copy="+436503834639" aria-label="Copy phone"></button></span>
+			<span class="sep">•</span>
+			<button class="btn" id="themeToggle" aria-label="Toggle theme">theme</button>
+			<span class="sep">•</span>
+			<span class="time" id="clock"></span>
+		</footer>
+	</body>
+	</html>

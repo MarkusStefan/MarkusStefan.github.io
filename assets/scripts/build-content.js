@@ -8,6 +8,7 @@ import matter from 'gray-matter';
 import { marked } from 'marked';
 import chokidar from 'chokidar';
 import { buildResearchReport } from './build-research-report.js';
+import { buildMmmSeries } from './build-mmm-series.js';
 
 const ROOT = process.cwd();
 const PROJECTS_MD = path.join(ROOT, 'content', 'projects');
@@ -88,7 +89,10 @@ function generatePagesFromDir(dir, outDir, baseUrl, templateName) {
 		const outPath = path.join(outDir, `${slug}.html`);
 		const pageHtml = template
 			.replace(/%title%/g, title)
-			.replace(/%date%/g, date)
+			.replace('%head%', '')
+			.replace('%articleClass%', '')
+			.replace('%navigation%', '')
+			.replace('%lede%', `\t\t\t\t<p class="lede">${date}</p>`)
 			.replace(/%content%/g, htmlBody)
 			.replace(/%baseurl%/g, baseUrl);
 
@@ -147,6 +151,7 @@ function generatePagesFromDir(dir, outDir, baseUrl, templateName) {
 
 function generateSite() {
   buildResearchReport();
+	buildMmmSeries(path.join(ROOT, 'blog', 'mmm'), loadTemplate('post_template.html'));
 	generateProjects();
 	if (!fs.existsSync(BLOGS_MD)) fs.mkdirSync(BLOGS_MD, { recursive: true });
 	generatePagesFromDir(BLOGS_MD, BLOGS_MD, '/blogs', 'post_template.html');
@@ -184,7 +189,7 @@ function generateSite() {
 }
 
 function watchAndGenerate() {
-	const watchPaths = [PROJECTS_MD, BLOGS_MD, RESEARCH_MD].map(p=>path.resolve(p));
+	const watchPaths = [PROJECTS_MD, BLOGS_MD, RESEARCH_MD, path.join(ROOT, 'blog', 'mmm', '**', '*.md')].map(p=>path.resolve(p));
 	const watcher = chokidar.watch(watchPaths, { ignoreInitial: false, persistent: true });
 	watcher.on('all', () => {
 		try { generateSite(); } catch (err) { console.error(err); }

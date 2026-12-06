@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Part 3. Using domain knowledge and experiments — Markus' Website</title>
+		<meta name="description" content="Use prior knowledge and lift experiments to inform the model and see where uncertainty remains." />
+		<link rel="canonical" href="https://markusstefan.github.io/blog/mmm/part-3/" />
+		<link rel="stylesheet" href="/blog/mmm/series.css" />
+		<link rel="stylesheet" href="/assets/css/styles.css" />
+		<script defer src="/assets/js/main.js"></script>
+	</head>
+	<body id="top">
+		<header class="site-header reveal">
+			<a class="logo" href="/" aria-label="Home">M</a>
+			<nav class="site-nav">
+				<a href="/">About</a>
+				<a href="/blog/">Blog</a>
+				<a href="/research/">Research</a>
+				<a href="/projects/">Projects</a>
+				<a href="/cv/">CV</a>
+			</nav>
+			<div class="socials">
+				<button class="style-toggle" id="styleToggle" type="button" aria-pressed="false" title="Switch to nostalgic old-school HTML style">retro</button>
+				<a href="https://www.linkedin.com/in/markus-k%C3%B6fler/" aria-label="LinkedIn" target="_blank" rel="noopener" title="LinkedIn">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.5h4V24h-4V8.5zm7.5 0h3.8v2.1h.1c.5-1 1.8-2.1 3.7-2.1 4 0 4.7 2.6 4.7 6V24h-4v-7.3c0-1.8 0-4.2-2.6-4.2-2.6 0-3 2-3 4V24H8V8.5z"/></svg>
+				</a>
+				<a href="https://github.com/MarkusStefan" aria-label="GitHub" target="_blank" rel="noopener" title="GitHub">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.77 5.46.77 11.73c0 4.93 3.19 9.12 7.62 10.6.56.1.77-.24.77-.54v-2c-3.1.68-3.76-1.33-3.76-1.33-.5-1.26-1.2-1.6-1.2-1.6-.98-.67.07-.66.07-.66 1.08.08 1.65 1.11 1.65 1.11.96 1.65 2.5 1.18 3.11.9.1-.7.37-1.18.68-1.45-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.43-2.2 1.12-2.98-.11-.28-.49-1.4.1-2.92 0 0 .93-.3 3.05 1.14.88-.25 1.83-.37 2.77-.37.94 0 1.89.12 2.77.37 2.12-1.44 3.05-1.14 3.05-1.14.59 1.52.21 2.64.1 2.92.69.78 1.12 1.76 1.12 2.98 0 4.3-2.62 5.23-5.12 5.5.38.33.72.98.72 1.98v2.94c0 .3.21.65.77.54 4.43-1.48 7.62-5.67 7.62-10.6C23.23 5.46 18.27.5 12 .5z"/></svg>
+				</a>
+						<a href="https://medium.com/@markus.koefler11" aria-label="Medium" target="_blank" rel="noopener" title="Medium">
+							<svg viewBox="0 0 1043.63 592.71" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M588.67 296.5c0 163.75-131.6 296.5-294.33 296.5S0 460.25 0 296.5 131.6 0 294.34 0s294.33 132.75 294.33 296.5zM761.2 296.5c0 152.63-65.8 276.4-146.96 276.4-81.16 0-146.97-123.77-146.97-276.4S533.08 20.1 614.24 20.1c81.15 0 146.96 123.77 146.96 276.4zM1043.63 296.5c0 135.22-29.3 244.76-65.45 244.76-36.16 0-65.46-109.54-65.46-244.76S942.02 51.74 978.18 51.74c36.15 0 65.45 109.54 65.45 244.76z"/></svg>
+						</a>
+				<a href="https://www.kaggle.com/markuskfler" aria-label="Kaggle" target="_blank" rel="noopener" title="Kaggle">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 3h4v7.59l6.29-6.3L15 5.7 8.41 12 15 18.3l-1.71 1.41L7 13.41V21H3V3z"/></svg>
+				</a>
+			</div>
+		</header>
+
+		<main class="content narrow">
+			<article class="reveal mmm-article"><nav class="mmm-nav" aria-label="Series navigation"><a href="/blog/mmm/">Series overview</a><a href="/blog/mmm/part-1/">Part 1</a><a href="/blog/mmm/part-2/">Part 2</a><a href="/blog/mmm/part-3/" aria-current="page">Part 3</a><a href="/blog/mmm/part-4/">Part 4</a></nav>
+				<h1>Part 3. Using domain knowledge and experiments</h1>
+
+				<div class="post-body"><p>Say your first model gives Paid Search a return of about $3.60 in sales per extra dollar of spend. The Search lead thinks the number is too high. It includes a lot of people who were already looking for the brand. Finance wants to know what number to put in the budget.</p>
+<p>Before changing the estimate, ask what the team knows and how it knows it. “People tend to search after they see a TV campaign” is a hypothesis about how demand moves through the business. “We previously varied Search spend and measured the change in sales” is evidence about a specific change in spend, for a specific group and period. Both can inform a model. They enter it in different ways.</p>
+<h2>Put the assumption where it belongs</h2>
+<p>Some assumptions determine which paths the model allows. If TV creates demand and higher demand creates more paid-search opportunities, you can represent those links in a causal diagram. The arrows are useful in a stakeholder meeting because everyone can point to the exact part of the explanation they disagree with. They also tell you which variables may sit between a channel and sales. If you hold one of those variables fixed, you can remove part of the very effect you set out to measure.</p>
+<p>Other assumptions concern the shape or timing of the response. You might expect a retargeting campaign to saturate quickly because it reaches a limited audience. You might allow TV to carry over for a few weeks while starting with a short or zero adstock for Branded Search. That last choice is worth checking with the Search team. Customers can take time to convert, and apparent carryover can also come from persistent demand. Try a plausible range when the choice affects the result.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig1_domain_assumptions.png" alt="A proposed graph from TV to brand demand and Search, alongside two possible saturation curves"><figcaption>Figure 1. The left panel lays out a possible direction of influence. The right panel shows what different saturation assumptions imply as spend rises.</figcaption></figure>
+<p>A <strong>prior</strong> describes which parameter values you consider plausible before fitting the current outcome data. For example, a nonnegative prior confines a channel’s coefficient to positive values or zero. That can be a reasonable simplifying assumption for an expected sales effect under a specified intervention. If harm is plausible at the relevant spend level, allow the model to express it. A sign constraint can prevent an unstable fit from assigning a negative effect. A positive estimate can still reflect confounding.</p>
+<p>Be precise about what a prior applies to. In a linear spend model, a coefficient gives a constant sales change per dollar. Once you fit an adstock and saturation curve, the coefficient is generally a scale parameter. A prior on the extra sales from a $10k spend increase should be applied to the model’s answer to that same $10k scenario. Applying it directly to the curve’s scale can mean something quite different.</p>
+<h2>What changes after the model sees the data?</h2>
+<p>A Bayesian model combines the prior with the <strong>likelihood</strong>, which describes how compatible the observed data are with different parameter values under the model. The resulting <strong>posterior</strong> is proportional to the prior times the likelihood. With useful independent variation in spend, many initially plausible values can become hard to reconcile with the observations. With a nearly flat budget, a wide range of effects can still explain the data. A narrow prior can make a posterior look precise in either case.</p>
+<p>The animation uses <strong>Markov chain Monte Carlo (MCMC)</strong> to draw values from that posterior. The sampler moves through plausible combinations of channel effects, taking account of the fact that changing one effect can change what fits for another. The moving dots are draws from one chain after warm-up. The growing histogram shows where that chain spends its time. In the example, Search and TV have much more variation in spend than the Podcast channel, and their posterior ranges are much narrower.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig2_mcmc_sliders.gif" alt="Animation of retained posterior draws for Paid Search, TV, and a nearly constant Podcast channel"><figcaption>Figure 2. The dashed curve shows the prior. The histogram builds from 1,200 retained draws from one chain. Podcast remains far more uncertain than the other two channels.</figcaption></figure>
+<p>For an analysis you intend to use, inspect traces across chains and use diagnostics such as rank-normalized R̂ and effective sample size. Those checks help you tell whether the sampler explored its target distribution. To assess the target itself, look at the model assumptions, the fit to relevant features of the data, and how the estimates respond to plausible alternatives. <a href="https://arxiv.org/abs/1903.08008">MCMC diagnostics and rank-normalized R̂</a></p>
+<h2>What can an experiment tell the MMM?</h2>
+<p>Start with the exact change the experiment measured. Which campaign changed, by how much, in which audience or market, and over what period? A geo test that cuts Search spend by 20% estimates the effect of that cut in the tested markets. An MMM might be asked to estimate sales if Search went to zero nationwide. Connecting the two requires assumptions about the response at other spend levels and about how well the test travels across markets and time. Give the calibration enough uncertainty to reflect those assumptions. Reserve a separate experiment for validation when you have one. <a href="https://developers.google.com/meridian/docs/advanced-modeling/roi-priors-and-calibration">Meridian’s guide to calibrating treatment priors</a></p>
+<p>Here are four designs I’d discuss with the teams who can change the campaigns.</p>
+<ul>
+<li><strong>Randomized lift test.</strong> Assign eligible users or markets to different ad conditions and compare their outcomes. Randomization makes the groups comparable in expectation. Check that the campaign change actually reaches the assigned group and that spillovers between groups are small enough for the intended comparison.</li>
+<li><strong>Geo holdout with difference-in-differences.</strong> Compare how sales changed in the treated market with how they changed in a comparison market. The central assumption is that, absent the intervention, their outcomes would have changed in parallel. In the simulated example, taking the difference between markets week by week removes the shock they share. The interval assumes the resulting weekly gaps are independent. Real market data often calls for inference that respects serial dependence and how markets were assigned or selected.</li>
+<li><strong>Synthetic control.</strong> When no single comparison market is suitable, combine several untreated markets with weights chosen to match the treated market before the intervention. A good match gives you a candidate comparison. Check whether it tracks the treated market in a reserved pre-period, whether the donor markets were exposed, and whether the same procedure finds apparent effects in placebo markets.</li>
+<li><strong>Interrupted time series.</strong> When the whole market changes at once, use the pre-change relationship with an unaffected benchmark to forecast what sales would have been without the change. The estimate depends on that relationship carrying forward and on the absence of another change at the same time that the model fails to account for. This is especially important when the budget change coincides with a product launch or promotion.</li>
+</ul>
+<p><a href="https://academic.oup.com/qje/article-abstract/119/1/249/1876068">Serial dependence in difference-in-differences</a> · <a href="https://research.google/pubs/robust-causal-inference-for-incremental-return-on-ad-spend-with-randomized-paired-geo-experiments/">Randomized paired geo experiments</a></p>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig4_did_and_synthetic_control.png" alt="Simulated difference-in-differences and synthetic-control comparisons showing estimated changes relative to comparison series"><figcaption>Figure 3. In the first example, the treated market gains $18.79k per week relative to its comparison. The approximate 95% interval is $16.37k to $21.21k. In the second, the estimated sales loss after pausing out-of-home advertising is $21.78k per week relative to the weighted donor markets.</figcaption></figure>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig5_bayesian_its.png" alt="A forecast of sales after an intervention from a model fitted to pre-intervention data"><figcaption>Figure 4. The interrupted time-series example estimates $211.1k in cumulative extra sales, with a 95% credible interval of $175.5k to $248.2k. The simulator added $198k. The band describes uncertainty under the assumed counterfactual model.</figcaption></figure>
+<h2>What if the experiment and the MMM disagree?</h2>
+<p>In a simulated sales history, high demand pushes up both Search spend and sales. Paid Social spending also influences Search spending. A regression that omits demand gives Search a slope of about <strong>3.60</strong> and gives Social much less credit than its known effect with Search spending held fixed. A weak nonnegative prior barely changes the results.</p>
+<p>I then give Search a hypothetical experiment-informed prior centered at <strong>1.50</strong>, with a standard deviation of <strong>0.09</strong>, leaving the other priors unchanged. The effect I’m comparing is extra sales per extra dollar of a single channel with the other channel spends fixed. This matters for Social because allowing Search to respond would bring an additional pathway into the comparison. The Search prior is an input to the simulation example. The three intervention examples above illustrate designs that could produce calibration evidence for an actual business.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig3_bayesian_updating.png" alt="A nonnegative prior and a comparison of the Search prior, historical regression approximation, and sampled posterior"><figcaption>Figure 5. The left panel shows the effect of truncating a normal prior at zero. The right compares the illustrative Search prior with a normal approximation around the unadjusted regression estimate and the sampled posterior from the full model.</figcaption></figure>
+<p>Search’s posterior mean falls to <strong>1.90</strong>. Social’s rises from <strong>0.76 to 1.52</strong>, although its own prior stays the same. The same sales now need to be explained with less credit assigned to Search. Across the three channels, mean absolute error against the simulator’s fixed-spend slopes falls from <strong>1.20 to 0.35</strong>. Yet Search’s 90% credible interval, <strong>1.75 to 2.06</strong>, still misses the true value of <strong>1.45</strong>. The prior has reduced a problem that the likelihood still contains.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p3_fig6_calibrated_mmm_recovery.png" alt="Estimated channel effects before and after Search calibration plotted against the simulator&#39;s effects and intervals"><figcaption>Figure 6. The dark diamonds mark the simulator’s effects with other channel spends fixed. Compare each diamond with its blue posterior interval to see what the calibration leaves unresolved.</figcaption></figure>
+<p>In a project review, I’d put the experiment and the historical model side by side before combining them. Did they measure the same population and spend change? Does the model leave out a demand driver? How much does the budget recommendation move if the experimental evidence gets less weight? Those are more productive questions than whether the posterior looks reasonable in isolation.</p>
+<p><a href="../part-2/">Part 2: What can we learn from past spending?</a> · <a href="../part-4/">Part 4: Choosing a model and deciding what to test</a></p>
+</div>
+			</article>
+		</main>
+
+		<footer class="site-footer reveal">
+			<a class="to-top" href="#top" aria-label="Back to top">Top</a>
+			<span class="sep">•</span>
+			<span>© <span id="year"></span></span>
+			<span class="sep">•</span>
+			<span><a href="mailto:markus.koefler11@gmail.com">markus.koefler11@gmail.com</a><button class="copy" data-copy="markus.koefler11@gmail.com" aria-label="Copy email"></button></span>
+			<span class="sep">•</span>
+			<span><a href="tel:+436503834639">+43 650 3834639</a><button class="copy" data-copy="+436503834639" aria-label="Copy phone"></button></span>
+			<span class="sep">•</span>
+			<button class="btn" id="themeToggle" aria-label="Toggle theme">theme</button>
+			<span class="sep">•</span>
+			<span class="time" id="clock"></span>
+		</footer>
+	</body>
+	</html>

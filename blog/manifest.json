@@ -1,5 +1,13 @@
 [
   {
+    "title": "A practitioner’s guide to marketing mix modeling",
+    "link": "/blog/mmm/",
+    "date": "2026-12-07",
+    "description": "A four-part guide to building an MMM, interpreting channel effects, and deciding what to test before moving a budget.",
+    "thumbnail": "/blog/mmm/figures/p1_fig1_ecosystem_fit.png",
+    "slug": "mmm"
+  },
+  {
     "title": "Causality is the new AI paradigm",
     "link": "https://medium.com/@markus.koefler11/causality-is-the-new-ai-paradigm-a4c4531d4cdb?source=rss-9327d9f6d7f------2",
     "date": "2025-08-27",

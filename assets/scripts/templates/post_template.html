@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>%title% — Markus' Website</title>
+		<title>%title% — Markus' Website</title>%head%
 		<link rel="stylesheet" href="/assets/css/styles.css" />
 		<script defer src="/assets/js/main.js"></script>
 	</head>
@@ -35,9 +35,9 @@
 		</header>
 
 		<main class="content narrow">
-			<article class="reveal">
+			<article class="reveal%articleClass%">%navigation%
 				<h1>%title%</h1>
-				<p class="lede">%date%</p>
+%lede%
 				<div class="post-body">%content%</div>
 			</article>
 		</main>

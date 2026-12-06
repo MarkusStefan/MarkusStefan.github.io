@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Part 4. Choosing a model and deciding what to test — Markus' Website</title>
+		<meta name="description" content="Compare flat and funnel models, test the assumptions behind a budget change, and decide what to measure next." />
+		<link rel="canonical" href="https://markusstefan.github.io/blog/mmm/part-4/" />
+		<link rel="stylesheet" href="/blog/mmm/series.css" />
+		<link rel="stylesheet" href="/assets/css/styles.css" />
+		<script defer src="/assets/js/main.js"></script>
+	</head>
+	<body id="top">
+		<header class="site-header reveal">
+			<a class="logo" href="/" aria-label="Home">M</a>
+			<nav class="site-nav">
+				<a href="/">About</a>
+				<a href="/blog/">Blog</a>
+				<a href="/research/">Research</a>
+				<a href="/projects/">Projects</a>
+				<a href="/cv/">CV</a>
+			</nav>
+			<div class="socials">
+				<button class="style-toggle" id="styleToggle" type="button" aria-pressed="false" title="Switch to nostalgic old-school HTML style">retro</button>
+				<a href="https://www.linkedin.com/in/markus-k%C3%B6fler/" aria-label="LinkedIn" target="_blank" rel="noopener" title="LinkedIn">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.5 8.5h4V24h-4V8.5zm7.5 0h3.8v2.1h.1c.5-1 1.8-2.1 3.7-2.1 4 0 4.7 2.6 4.7 6V24h-4v-7.3c0-1.8 0-4.2-2.6-4.2-2.6 0-3 2-3 4V24H8V8.5z"/></svg>
+				</a>
+				<a href="https://github.com/MarkusStefan" aria-label="GitHub" target="_blank" rel="noopener" title="GitHub">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.77 5.46.77 11.73c0 4.93 3.19 9.12 7.62 10.6.56.1.77-.24.77-.54v-2c-3.1.68-3.76-1.33-3.76-1.33-.5-1.26-1.2-1.6-1.2-1.6-.98-.67.07-.66.07-.66 1.08.08 1.65 1.11 1.65 1.11.96 1.65 2.5 1.18 3.11.9.1-.7.37-1.18.68-1.45-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.43-2.2 1.12-2.98-.11-.28-.49-1.4.1-2.92 0 0 .93-.3 3.05 1.14.88-.25 1.83-.37 2.77-.37.94 0 1.89.12 2.77.37 2.12-1.44 3.05-1.14 3.05-1.14.59 1.52.21 2.64.1 2.92.69.78 1.12 1.76 1.12 2.98 0 4.3-2.62 5.23-5.12 5.5.38.33.72.98.72 1.98v2.94c0 .3.21.65.77.54 4.43-1.48 7.62-5.67 7.62-10.6C23.23 5.46 18.27.5 12 .5z"/></svg>
+				</a>
+						<a href="https://medium.com/@markus.koefler11" aria-label="Medium" target="_blank" rel="noopener" title="Medium">
+							<svg viewBox="0 0 1043.63 592.71" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M588.67 296.5c0 163.75-131.6 296.5-294.33 296.5S0 460.25 0 296.5 131.6 0 294.34 0s294.33 132.75 294.33 296.5zM761.2 296.5c0 152.63-65.8 276.4-146.96 276.4-81.16 0-146.97-123.77-146.97-276.4S533.08 20.1 614.24 20.1c81.15 0 146.96 123.77 146.96 276.4zM1043.63 296.5c0 135.22-29.3 244.76-65.45 244.76-36.16 0-65.46-109.54-65.46-244.76S942.02 51.74 978.18 51.74c36.15 0 65.45 109.54 65.45 244.76z"/></svg>
+						</a>
+				<a href="https://www.kaggle.com/markuskfler" aria-label="Kaggle" target="_blank" rel="noopener" title="Kaggle">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 3h4v7.59l6.29-6.3L15 5.7 8.41 12 15 18.3l-1.71 1.41L7 13.41V21H3V3z"/></svg>
+				</a>
+			</div>
+		</header>
+
+		<main class="content narrow">
+			<article class="reveal mmm-article"><nav class="mmm-nav" aria-label="Series navigation"><a href="/blog/mmm/">Series overview</a><a href="/blog/mmm/part-1/">Part 1</a><a href="/blog/mmm/part-2/">Part 2</a><a href="/blog/mmm/part-3/">Part 3</a><a href="/blog/mmm/part-4/" aria-current="page">Part 4</a></nav>
+				<h1>Part 4. Choosing a model and deciding what to test</h1>
+
+				<div class="post-body"><p>The first time you bring an MMM to a budget meeting, people will ask why it gives different answers from the reports they already use. The brand team may think it gives too much credit to Search. The Search team may point out that it often raises bids in response to a campaign running elsewhere. Finance may want to know whether any of these disagreements would change next quarter’s spending.</p>
+<p>I’d bring two things to that meeting. First, a statement of how the model assigns credit, in terms that people who run the campaigns can challenge. Second, a short list of decisions that change when you make different plausible assumptions. A disagreement about a chart can turn into a concrete question about what to measure next.</p>
+<h2>Take a funnel claim back to the data</h2>
+<p>Say the brand team thinks YouTube makes more people search for the company. Ask what would move first if that were true. Branded search activity or visits to a product page might respond before sales do. Find out how the measure is collected. Paid branded search impressions, for example, can change because bids or eligibility changed. Query volume can be closer to what you want if the question is how many people searched for the brand.</p>
+<p>In a simulation, I compared two ways to predict branded search impressions. The first uses seasonality. The second also includes recent TV and YouTube spend, with older weeks given less weight. Both models learn from the first 78 weeks. In the final 26, the average absolute error goes from <strong>9.65k to 3.57k impressions per week</strong> when I add spend. The simulator was built with an effect of upper-funnel activity, so this tells us what a detectable pattern can look like when the relationship is present.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p4_fig1_proxy_validation.png" alt="Models with and without upper-funnel spend predict branded search impressions, with held-out weeks shaded"><figcaption>Figure 1. Both models were fitted before the shaded period. Compare the predictions with observed impressions when upper-funnel campaigns run in that period.</figcaption></figure>
+<p>In company data I would also ask whether the apparent response happens in the right order, whether it appears in more than one campaign, and whether the brand team raised spend ahead of sales it already expected. A weak result can mean that the proposed pathway is small, that the proxy is poor, or that different campaigns have been aggregated too heavily to separate them. The next step depends on which explanation is credible.</p>
+<h2>Compare a flat model with a funnel model</h2>
+<p>A <strong>flat additive model</strong> gives each channel its own contribution to sales. It can be a useful starting point because the team can see which inputs drive each estimate. A <strong>funnel model</strong> explicitly represents an intermediate step, such as YouTube affecting brand interest before that interest affects sales. This makes an additional question possible: how much of the upper-funnel effect could travel through the intermediate step? It also introduces another relationship to estimate and defend.</p>
+<p>Try three fits. Start with YouTube, Meta, and Search together. Refit without Search and see how the model redistributes credit. Then fit a version that links YouTube and Meta to a demand proxy and links the proxy and media spend to sales. Ask the channel teams which of those assumptions they recognize in how the campaigns actually ran.</p>
+<p>I tried this on three simulated histories. In the first, YouTube and Meta build demand and Search responds to it. When Search comes out of the flat model, YouTube’s estimated return rises from <strong>1.50 to 2.96</strong>. In the second, Search follows its own calendar. Removing it barely moves YouTube, and the share assigned to baseline rises from about <strong>67% to 81%</strong>. In the third, we keep the channels’ underlying effects from the second case but put YouTube and Search on a common schedule. YouTube’s estimate jumps from <strong>1.53 to 3.52</strong> when Search is omitted, even though YouTube creates no Search demand in that simulation.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p4_fig2_flat_vs_funnel_ablation.png" alt="Flat, Search-omitted, and funnel model estimates in three simulated worlds with demand mediation, independent schedules, or a shared campaign schedule"><figcaption>Figure 2. The middle bar in each group shows what happens when Search is omitted. The dark ticks show the simulator’s effects with other channel spends fixed. In the first case, a decision that lets Search respond would include an additional pathway.</figcaption></figure>
+<p>That third case is why I’d use the comparison to start a conversation. A gain in upper-funnel credit is consistent with mediation, and it can also come from shared timing. A gain in baseline tells you that the intercept and other non-media terms can absorb the omitted activity in that comparison. Look at the actual schedules, the proxy, and the proposed action. If plausible flat and funnel models lead to the same budget decision, I’d keep the flat one. It is easier to explain, debug, and maintain. If the decisions differ, identify which pathway or assumption makes them differ and look for evidence that bears on it. <a href="https://developers.google.com/meridian/docs/advanced-modeling/control-variables">Meridian’s guide to control variables and funnel models</a></p>
+<h2>How much of the answer came from the prior?</h2>
+<p>A stakeholder may see a careful decomposition of sales and ask how much of it really belongs in baseline. A steady channel illustrates the problem. If Podcast spends roughly the same amount every week, you can assign it a larger contribution and lower the baseline by a similar amount while still fitting much the same sales history. A prior can favor one of those decompositions. The fitted total alone gives you little reason to choose it.</p>
+<p>In a four-channel simulation, I fitted saturating response curves with fixed shapes and changed only the prior location for Podcast. The mean estimates for Social barely moved. The Podcast estimate of <strong>marginal ROAS</strong>, the sales from one more dollar at its historical mean spend, ranged from <strong>1.31 to 2.41</strong>. The implied share of historical sales assigned to all media ranged from <strong>45.5% to 53.1%</strong>. Using those same response curves to allocate a <strong>$52k weekly budget</strong> moved the proposed Podcast allocation from <strong>$12.5k to $18.9k per week</strong>. Much of that proposed increase would take the channel above the spend levels that informed the fit.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p4_fig3_prior_sensitivity.png" alt="Three Podcast prior assumptions produce different marginal return estimates and model-based budget allocations"><figcaption>Figure 3. The left panel compares how much the inferred returns move for Social and Podcast. The right translates that uncertainty into three different allocations under the same spending constraints.</figcaption></figure>
+<p>This is the comparison I’d bring to finance. If plausible assumptions produce materially different actions, check four things. <strong>Omitted confounders</strong> can affect spend and the outcome together. <strong>Model specification</strong> matters when the baseline, carryover window, or saturation curve has to account for patterns it was never designed to represent. <strong>Data granularity</strong> can hide useful differences between markets or campaigns. <strong>Limited identification</strong> means the available data barely distinguishes competing explanations even after those checks. Each points to a different remedy.</p>
+<p>If the recommendation holds across the credible models, report the range of channel estimates and the assumptions that matter for it. You can proceed more comfortably on the shared recommendation while planning future tests for uncertainties that would affect a larger or different decision.</p>
+<h3>When an important driver is missing</h3>
+<p>Start with the decision the company made at the time. For example, if the team increased bids when it expected demand to rise, ask what it looked at before it set those bids. A planning forecast, search-query measure, or promotion calendar can sometimes approximate the missing information. Check whether the candidate signal could itself be affected by the media you want to measure.</p>
+<p>You can also ask how strong the omitted relationship would have to be to change the decision. Refit under a plausible range of relationships between the missing driver, spend, and sales, and report when the recommendation flips. A flexible baseline can absorb some unmeasured changes, but how much it absorbs affects the estimated media shares. A latent component can represent a pattern you do not observe directly. Giving it a name such as “demand” takes additional information or assumptions that connect it to demand.</p>
+<h2>Use uncertainty to decide what to measure</h2>
+<p>One useful diagnostic is <strong>prior-to-posterior contraction</strong>, the reduction in variance between the prior and the fitted distribution. In the linear example below, Search’s variance shrinks by about <strong>99%</strong>, while Display’s shrinks by about <strong>22%</strong>. Display usually runs alongside Social, giving the model less independent variation to work with. A large reduction tells you that the data narrowed the estimate under this specification. Search makes the limit concrete: its tight 90% interval of <strong>0.52 to 0.79</strong> still misses the simulated true value of <strong>0.85</strong>.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p4_fig4_identifiability_matrix.png" alt="Prior and posterior intervals for four channels alongside a plot of estimated return and uncertainty"><figcaption>Figure 4. The left panel compares the actual prior and posterior intervals. The right panel combines estimated return with uncertainty using illustrative thresholds. Set real thresholds with finance using margins, costs, and the size of the decision.</figcaption></figure>
+<p>For Podcast, I’d ask whether the team can keep the same quarterly budget and arrange weeks with distinctly different spend. In the simulation, one schedule spends <strong>$12k each week</strong>. The other alternates blocks at <strong>$20k and $4k</strong>, with a <strong>$12k</strong> balancing week in each quarter. Both spend <strong>$312k over 26 weeks</strong>. The other channels and outcome shocks are shared in the two simulated cases. By the end, the width of the <strong>90% interval</strong> is <strong>0.50</strong> with the pulsed schedule and <strong>2.29</strong> with the flat one, a <strong>78% reduction</strong> in this example. The model was correctly specified for a linear response in this simulation. In a real test, timing, carryover, saturation, and other campaigns can change what the comparison tells you.</p>
+<figure><img loading="lazy" decoding="async" src="../figures/p4_fig5_active_learning_loop.png" alt="Posterior interval widths over two quarters of equal-budget constant or pulsed Podcast spend"><figcaption>Figure 5. The experiment gives both schedules the same total spend in each quarter. The lines show how much uncertainty remains as new weeks are added.</figcaption></figure>
+<p>This is a fixed test schedule. You can turn it into an ongoing learning process by using each result to choose the next test. For a nearly flat channel, plan a spend contrast. For channels that always launch together, try staggering them or use a geo holdout. Decide with the channel lead what can realistically change without disrupting the rest of the plan.</p>
+<h2>End the review with an agreement</h2>
+<p>I’d leave the meeting with a decision and a measurement plan. For the decision, write down the proposed change, what it depends on, and where the team sees meaningful disagreement. For the test, record who owns it, the spend contrast, the comparison group or schedule, the outcome, the period over which you’ll measure it, and which result would trigger a budget change. Bring the results back before the next allocation. If the model or the campaign plan changes, revisit the assumptions with the same people.</p>
+<p>This is why stakeholder involvement matters from the start. The people who ran the campaigns can tell you why spend changed. The people responsible for the budget can tell you what they would need to see to change it. The model gives them a shared place to examine the assumptions, decide what the data support today, and agree on what evidence to collect next.</p>
+<p><a href="../part-3/">Part 3: Using domain knowledge and experiments</a> · <a href="../reproducibility/">Series guide and reproduction instructions</a></p>
+</div>
+			</article>
+		</main>
+
+		<footer class="site-footer reveal">
+			<a class="to-top" href="#top" aria-label="Back to top">Top</a>
+			<span class="sep">•</span>
+			<span>© <span id="year"></span></span>
+			<span class="sep">•</span>
+			<span><a href="mailto:markus.koefler11@gmail.com">markus.koefler11@gmail.com</a><button class="copy" data-copy="markus.koefler11@gmail.com" aria-label="Copy email"></button></span>
+			<span class="sep">•</span>
+			<span><a href="tel:+436503834639">+43 650 3834639</a><button class="copy" data-copy="+436503834639" aria-label="Copy phone"></button></span>
+			<span class="sep">•</span>
+			<button class="btn" id="themeToggle" aria-label="Toggle theme">theme</button>
+			<span class="sep">•</span>
+			<span class="time" id="clock"></span>
+		</footer>
+	</body>
+	</html>

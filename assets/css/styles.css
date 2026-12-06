@@ -716,7 +716,8 @@ html:not(.theme-retro) .git-connector-group.is-hovered .git-connector {
   filter: grayscale(0%); 
   transform: scale(1.02);
 }
-.card img[src="/assets/images/projects/medgraph/distmult.png"] {
+.card img[src="/assets/images/projects/medgraph/distmult.png"],
+#blog-grid .card[href="/blog/mmm/"] img {
   object-fit: contain;
   background: white;
 }

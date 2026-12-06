@@ -20,7 +20,8 @@
       const items = await res.json();
       grid.innerHTML = items.map(item => {
         const href = item.link ? item.link : `/blog/${encodeURIComponent(item.slug)}.html`;
-        const external = item.link ? ' target="_blank" rel="noopener"' : '';
+        const external = new URL(href, location.href).origin !== location.origin
+          ? ' target="_blank" rel="noopener"' : '';
         return `
         <a class="card reveal" href="${href}" aria-label="Open ${item.title}"${external}>
           <img src="${item.thumbnail || '/assets/images/placeholder.svg'}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='/assets/images/placeholder.svg'" />

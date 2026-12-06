@@ -1,0 +1,470 @@
+{
+  "post1": {
+    "attribution_shares_pct": {
+      "baseline_controls": 79.14,
+      "paid_search": 4.12,
+      "paid_social": 9.71,
+      "tv": 7.03
+    },
+    "contribution_waterfall": {
+      "baseline_k": 165.202,
+      "black_friday_k": -20.729,
+      "fitted_sales_k": 221.918,
+      "paid_media_k": 54.616,
+      "product_launch_k": 22.829,
+      "week": 99
+    },
+    "controls_fit": {
+      "bf_post_dip_k": -20.73,
+      "bf_pre_dip_k": -22.46,
+      "bf_spike_k": 73.76,
+      "launch_step_k": 22.83
+    },
+    "current_alloc_k": [
+      11.98,
+      17.78,
+      14.08
+    ],
+    "current_media_lift_k": 48.17,
+    "holdout": {
+      "mae_k": 6.98,
+      "test_weeks": 26,
+      "training_weeks": 78
+    },
+    "mae_k": 5.33,
+    "mape_pct": 2.42,
+    "marginal_roi_current": [
+      1.995,
+      0.687,
+      0.305
+    ],
+    "marginal_roi_optimal": [
+      0.833,
+      0.833,
+      0.833
+    ],
+    "media_share_with_controls_pct": 20.86,
+    "missing_controls": {
+      "attribution_shares_pct": {
+        "baseline_controls": 27.43,
+        "paid_search": 39.27,
+        "paid_social": 26.19,
+        "tv": 7.1
+      },
+      "mae_k": 8.87,
+      "mape_pct": 4.04,
+      "media_share_pct": 72.57,
+      "r2": 0.8676
+    },
+    "n_weeks": 104,
+    "optimal_alloc_k": [
+      25.07,
+      15.0,
+      3.77
+    ],
+    "optimal_media_lift_k": 59.24,
+    "projected_lift_gain_pct": 22.99,
+    "r2": 0.961,
+    "rmse_k": 6.58,
+    "total_weekly_budget_k": 43.84,
+    "true_media_share_pct": 24.44,
+    "tv_example": {
+      "adstock_k": 17.77,
+      "contribution_k": 25.65,
+      "expected_sales_k": 225.31,
+      "other_sales_k": 199.66,
+      "response_ceiling_k": 46.0,
+      "response_fraction": 0.5576,
+      "spend_k": 1.07,
+      "week": 18
+    }
+  },
+  "post2": {
+    "collinearity_vif": {
+      "channels": [
+        "TV",
+        "Paid Social",
+        "YouTube",
+        "Paid Search"
+      ],
+      "collinear_rho_search_youtube": 0.962,
+      "corr_matrix": [
+        [
+          1.0,
+          0.02,
+          -0.045,
+          -0.021
+        ],
+        [
+          0.02,
+          1.0,
+          0.021,
+          -0.019
+        ],
+        [
+          -0.045,
+          0.021,
+          1.0,
+          0.962
+        ],
+        [
+          -0.021,
+          -0.019,
+          0.962,
+          1.0
+        ]
+      ],
+      "negative_yt_ols_pct": 10.0,
+      "tv_ols_se": 0.25,
+      "vifs": [
+        1.01,
+        1.02,
+        13.93,
+        13.9
+      ],
+      "yt_ols_se": 1.15
+    },
+    "constant_spend": {
+      "ci95_width_by_cv": [
+        0.27,
+        0.38,
+        0.6,
+        1.0,
+        1.76,
+        4.21
+      ],
+      "cv_pct": [
+        45.0,
+        30.0,
+        20.0,
+        12.0,
+        7.0,
+        3.0
+      ]
+    },
+    "ice_cream": {
+      "rho_observational": 0.853,
+      "rho_post_intervention": 0.166
+    },
+    "marketing_confounding": {
+      "naive_r2": 0.8446,
+      "naive_search_roas": 6.773,
+      "naive_tv_roas": 0.665,
+      "randomized_search_approx_ci95": [
+        -4.1,
+        2.83
+      ],
+      "randomized_search_slope": -0.634,
+      "rho_search_sales_int": -0.047,
+      "rho_search_sales_obs": 0.917,
+      "search_inflation_factor": 7.97,
+      "true_search_roas": 0.85,
+      "tv_effect_fixed_search": 3.915,
+      "tv_effect_responsive_search": 4.389,
+      "tv_induced_search_spend_k": 0.557
+    }
+  },
+  "post3": {
+    "bayesian_its": {
+      "ci95_cum_lift": [
+        175.5,
+        248.2
+      ],
+      "est_cum_lift": 211.1,
+      "prob_positive_pct": 100.0,
+      "true_cum_lift": 198.0
+    },
+    "did": {
+      "ci95": [
+        16.37,
+        21.21
+      ],
+      "est_att": 18.79,
+      "true_att": 18.0
+    },
+    "mcmc_gif": {
+      "ci90_width": [
+        0.23,
+        0.32,
+        2.19
+      ],
+      "max_rhat": 1.0017,
+      "n_draws": 1200,
+      "n_frames": 22,
+      "posterior_mean": [
+        1.22,
+        1.85,
+        2.52
+      ],
+      "posterior_sd": [
+        0.07,
+        0.1,
+        0.67
+      ],
+      "prior_sd": 0.85
+    },
+    "mmm_calibration": {
+      "calibrated_bayes_ci90": [
+        [
+          1.368,
+          2.254
+        ],
+        [
+          0.965,
+          2.095
+        ],
+        [
+          1.746,
+          2.06
+        ]
+      ],
+      "calibrated_bayes_mae": 0.35,
+      "calibrated_bayes_roas": [
+        1.815,
+        1.519,
+        1.904
+      ],
+      "max_split_rhat": 1.0011,
+      "ols_mae": 1.196,
+      "ols_roas": [
+        1.709,
+        0.759,
+        3.605
+      ],
+      "true_roas": [
+        1.8,
+        2.1,
+        1.45
+      ],
+      "weak_bayes_mae": 1.194,
+      "weak_bayes_roas": [
+        1.707,
+        0.761,
+        3.601
+      ]
+    },
+    "synthetic_control": {
+      "est_cum_effect": -261.4,
+      "est_mean_effect": -21.78,
+      "pre_rmse": 0.86,
+      "true_cum_effect": -264.0,
+      "true_mean_effect": -22.0
+    }
+  },
+  "post4": {
+    "active_learning_loop": {
+      "checkpoints": [
+        0,
+        8,
+        16,
+        26
+      ],
+      "ci90_width_constant": [
+        2.25,
+        2.27,
+        2.23,
+        2.29
+      ],
+      "ci90_width_pulsed": [
+        2.25,
+        0.79,
+        0.57,
+        0.5
+      ],
+      "final_mean_constant": 2.09,
+      "final_mean_pulsed": 2.07,
+      "final_sd_constant": 0.69,
+      "final_sd_pulsed": 0.15,
+      "total_spend_constant_k": 312.0,
+      "total_spend_pulsed_k": 312.0,
+      "true_podcast_roas": 2.15,
+      "uncertainty_reduction_pct": 78.1
+    },
+    "flat_vs_funnel": {
+      "world_a_models": {
+        "m1_flat": {
+          "baseline_pct": 68.97,
+          "meta_roi": 1.62,
+          "search_roi": 2.04,
+          "yt_roi": 1.5
+        },
+        "m2_no_search": {
+          "baseline_pct": 69.57,
+          "meta_roi": 2.88,
+          "search_roi": 0.0,
+          "yt_roi": 2.96
+        },
+        "m3_funnel": {
+          "baseline_pct": 69.22,
+          "meta_roi": 2.15,
+          "search_roi": 1.17,
+          "yt_roi": 2.12
+        }
+      },
+      "world_a_truth": {
+        "meta_roi": 2.08,
+        "search_roi": 1.35,
+        "yt_roi": 1.9
+      },
+      "world_b_models": {
+        "m1_flat": {
+          "baseline_pct": 66.59,
+          "meta_roi": 1.82,
+          "search_roi": 2.53,
+          "yt_roi": 1.45
+        },
+        "m2_no_search": {
+          "baseline_pct": 81.22,
+          "meta_roi": 2.23,
+          "search_roi": 0.0,
+          "yt_roi": 1.38
+        },
+        "m3_funnel": {
+          "baseline_pct": 66.41,
+          "meta_roi": 1.82,
+          "search_roi": 2.56,
+          "yt_roi": 1.45
+        }
+      },
+      "world_b_truth": {
+        "meta_roi": 1.75,
+        "search_roi": 2.45,
+        "yt_roi": 1.25
+      },
+      "world_c_models": {
+        "m1_flat": {
+          "baseline_pct": 67.26,
+          "meta_roi": 1.84,
+          "search_roi": 2.35,
+          "yt_roi": 1.53
+        },
+        "m2_no_search": {
+          "baseline_pct": 72.31,
+          "meta_roi": 1.92,
+          "search_roi": 0.0,
+          "yt_roi": 3.52
+        },
+        "m3_funnel": {
+          "baseline_pct": 67.09,
+          "meta_roi": 1.84,
+          "search_roi": 2.42,
+          "yt_roi": 1.47
+        }
+      },
+      "world_c_truth": {
+        "meta_roi": 1.75,
+        "search_roi": 2.45,
+        "yt_roi": 1.25
+      }
+    },
+    "identifiability_matrix": {
+      "channels": [
+        "Paid Search",
+        "Paid Social",
+        "Podcast / OOH",
+        "Display / Video"
+      ],
+      "ci90": [
+        [
+          0.521,
+          0.788
+        ],
+        [
+          2.055,
+          2.725
+        ],
+        [
+          0.881,
+          3.132
+        ],
+        [
+          0.195,
+          2.113
+        ]
+      ],
+      "ci90_width": [
+        0.27,
+        0.67,
+        2.25,
+        1.92
+      ],
+      "contraction_pct": [
+        98.7,
+        93.7,
+        36.7,
+        21.7
+      ],
+      "display_social_rho": 0.974,
+      "max_rhat": 1.0095,
+      "podcast_cv_pct": 4.2,
+      "posterior_mean": [
+        0.65,
+        2.41,
+        1.99,
+        1.07
+      ],
+      "true_roas": [
+        0.85,
+        2.35,
+        2.15,
+        0.9
+      ]
+    },
+    "prior_sensitivity": {
+      "allocations_k": [
+        [
+          10.484699,
+          24.702944,
+          12.515321,
+          4.297036
+        ],
+        [
+          9.222155,
+          23.141703,
+          16.16826,
+          3.467883
+        ],
+        [
+          8.156283,
+          21.723619,
+          18.906316,
+          3.213782
+        ]
+      ],
+      "historical_media_share_pct": [
+        45.5,
+        49.4,
+        53.1
+      ],
+      "paid_social_posterior_roas": [
+        2.38,
+        2.39,
+        2.38
+      ],
+      "podcast_optimized_budget_k": [
+        12.52,
+        16.17,
+        18.91
+      ],
+      "podcast_posterior_roas": [
+        1.31,
+        1.86,
+        2.41
+      ],
+      "prior_means": [
+        1.0,
+        1.8,
+        2.6
+      ],
+      "total_budget_k": 52.0
+    },
+    "proxy_validation": {
+      "mae_seasonality_only": 9.65,
+      "mae_with_upper_funnel": 3.57,
+      "r2_seasonality_only": 0.0287,
+      "r2_with_upper_funnel": 0.8758,
+      "test_weeks": 26,
+      "training_weeks": 78
+    }
+  }
+}
