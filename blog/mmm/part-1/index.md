@@ -15,17 +15,21 @@ This is the guide I wish I’d had when I started working on MMMs. We’ll use t
 
 ## A straight line from TV spend to sales
 
-Call the sales we observed in week *t* **y(t)** and the TV spend that week **x(t)**. Both are in thousands of dollars. Fit a straight line to get a prediction *ŷ(t)* for each week.
+Call the sales we observed in week \(t\) \(y(t)\) and the TV spend that week \(x(t)\). Both are in thousands of dollars. Fit a straight line to get a prediction \(\hat y(t)\) for each week.
 
-**ŷ(t) = β₀ + βx(t)**
+$$
+\hat y(t) = \beta_0 + \beta x(t)
+$$
 
-The intercept *β₀* is where the line meets the sales axis, at zero TV spend. The coefficient *β* is the slope. If the slope were 2, the model would predict $2k more in weekly sales for another $1k of TV spend. That increase would be the same whether you went from $5k to $6k or from $25k to $26k.
+The intercept \(\beta_0\) is where the line meets the sales axis, at zero TV spend. The coefficient \(\beta\) is the slope. If the slope were 2, the model would predict $2k more in weekly sales for another $1k of TV spend. That increase would be the same whether you went from $5k to $6k or from $25k to $26k.
 
-To fit the line, compare its prediction with actual sales in each week. The difference *y(t) − ŷ(t)* is the **residual**. **Ordinary least squares** chooses the intercept and slope that minimize **∑ₜ [y(t) − ŷ(t)]²**, the sum of those squared differences across the training weeks. If TV tends to run when the store is already busy, the fitted slope can reflect that timing too.
+To fit the line, compare its prediction with actual sales in each week. The difference \(y(t) - \hat y(t)\) is the **residual**. **Ordinary least squares** chooses the intercept and slope that minimize \(\sum_t [y(t) - \hat y(t)]^2\), the sum of those squared differences across the training weeks. If TV tends to run when the store is already busy, the fitted slope can reflect that timing too.
 
-The store also advertises on Paid Social and Paid Search. Give each channel its own spend column *xⱼ(t)* and slope *βⱼ*. The sum below runs over those three channels. Each slope describes how predicted sales change with that channel’s weekly spend when the other inputs are held fixed.
+The store also advertises on Paid Social and Paid Search. Give each channel its own spend column \(x_j(t)\) and slope \(\beta_j\). The sum below runs over those three channels. Each slope describes how predicted sales change with that channel’s weekly spend when the other inputs are held fixed.
 
-**ŷ(t) = β₀ + ∑ⱼ βⱼ xⱼ(t)**
+$$
+\hat y(t) = \beta_0 + \sum_j \beta_j x_j(t)
+$$
 
 ## Business events become control variables
 
@@ -37,9 +41,11 @@ For Black Friday, use separate inputs for the lead-up, the sale week, and the we
 
 *Figure 1. The simulator gives Black Friday a short-lived effect and the product launch a sustained $24k increase in weekly sales from week 60.*
 
-These inputs are **control variables**. Write *cₖ(t)* for a control and *γₖ* for its fitted coefficient. Their contribution is **C(t) = ∑ₖ γₖ cₖ(t)**. Put it alongside media spend in the same regression.
+These inputs are **control variables**. Write \(c_k(t)\) for a control and \(\gamma_k\) for its fitted coefficient. Their contribution is \(C(t) = \sum_k \gamma_k c_k(t)\). Put it alongside media spend in the same regression.
 
-**ŷ(t) = β₀ + C(t) + ∑ⱼ βⱼ xⱼ(t)**
+$$
+\hat y(t) = \beta_0 + C(t) + \sum_j \beta_j x_j(t)
+$$
 
 The same idea works with a weekly price series or an indicator for an outage. A campaign manager can often tell you which changes to look for and when they happened. Which variables you should account for also depends on the effect you want to estimate. [Part 2 explains why.](../part-2/)
 
@@ -47,27 +53,32 @@ The same idea works with a weekly price series or an indicator for an outage. A 
 
 Now suppose the TV campaign goes quiet on Monday. Some people who saw it last week may still buy this week. The regression above looks only at this week’s spend, so the TV term would fall as soon as the campaign stops. **Adstock** gives the model a way to include past spend.
 
-With **geometric adstock**, give this week a weight of 1, last week a weight of *α*, and the week before that a weight of *α²*. The TV example continues the pattern back eight weeks. Divide by the sum of those weights to get a weighted average, *A(t)*, still in thousands of dollars.
+With **geometric adstock**, give this week a weight of 1, last week a weight of \(\alpha\), and the week before that a weight of \(\alpha^2\). The TV example continues the pattern back eight weeks. Divide by the sum of those weights to get a weighted average, \(A(t)\), still in thousands of dollars.
 
-**A(t) = [x(t) + αx(t − 1) + … + α⁸x(t − 8)] / [1 + α + … + α⁸]**
+$$
+A(t) = \frac{x(t) + \alpha x(t-1) + \cdots + \alpha^8 x(t-8)}
+            {1 + \alpha + \cdots + \alpha^8}
+$$
 
-Try it with just two weeks. Suppose TV spent $30k last week and zero this week, with *α = 0.5*. The adstock is **(0 + 0.5 × 30) ÷ (1 + 0.5) = $10k**. At *α = 0*, only this week’s spend counts. Values closer to 1 give past spend more weight relative to this week. The simulated history assumes zero spend before its first week.
+Try it with just two weeks. Suppose TV spent $30k last week and zero this week, with \(\alpha = 0.5\). The adstock is \(\frac{0 + 0.5 \times 30}{1 + 0.5} = \$10\text{k}\). At \(\alpha = 0\), only this week’s spend counts. Values closer to 1 give past spend more weight relative to this week. The simulated history assumes zero spend before its first week.
 
 ![Grey bars for weekly TV spending and a blue adstock line that remains elevated after the campaign ends](../figures/p1_intro_adstock.png)
 
-*Figure 2. TV spend drops in week 18. The adstock line falls more gradually because it still includes the campaign weeks. The plot uses α = 0.65 and a nine-week window, including the current week.*
+*Figure 2. TV spend drops in week 18. The adstock line falls more gradually because it still includes the campaign weeks. The plot uses \(\alpha = 0.65\) and a nine-week window, including the current week.*
 
-Apply the same calculation with each channel’s own decay setting. In the regression, each media term now uses its adstock *Aⱼ(t)* in place of its raw spend *xⱼ(t)*.
+Apply the same calculation with each channel’s own decay setting. In the regression, each media term now uses its adstock \(A_j(t)\) in place of its raw spend \(x_j(t)\).
 
 ## Saturation changes what another dollar buys
 
 Adstock changes **when** spending can contribute to sales. If we simply multiply adstock by a fixed slope, another $1k of adstock still adds the same amount at every point. Think about a campaign that has already reached much of its audience. Putting more money into it may show the ad to many of the same people. We can represent that with a response curve that flattens at higher levels.
 
-For TV, take the adstock value *a* and pass it through a **Hill curve**. Its result *H(a)* is a fraction of the channel’s response ceiling.
+For TV, take the adstock value \(a\) and pass it through a **Hill curve**. Its result \(H(a)\) is a fraction of the channel’s response ceiling.
 
-**H(a) = aˢ / (Kˢ + aˢ)**
+$$
+H(a) = \frac{a^s}{K^s + a^s}
+$$
 
-When adstock equals *K*, the fraction is one half. That makes *K* the **half-saturation level**. The exponent *s* shapes the curve. The media term becomes **β × H(A(t))**. Since the curve returns a fraction, the fitted coefficient *β* now sets the scale of the contribution in weekly sales dollars. With a positive coefficient, it is the ceiling the response approaches at high adstock.
+When adstock equals \(K\), the fraction is one half. That makes \(K\) the **half-saturation level**. The exponent \(s\) shapes the curve. The media term becomes \(\beta \times H(A(t))\). Since the curve returns a fraction, the fitted coefficient \(\beta\) now sets the scale of the contribution in weekly sales dollars. With a positive coefficient, it is the ceiling the response approaches at high adstock.
 
 ![A Hill response curve for TV with half-saturation at $16k adstock and an upper limit of $46k in modeled weekly sales](../figures/p1_intro_saturation.png)
 
@@ -79,11 +90,16 @@ To estimate what another dollar buys, compare the modeled sales under the two sp
 
 The intercept has stayed constant through all these changes. But a store can grow from year to year, and a busy stretch can return at the same time each year. If you leave those patterns out, an advertising campaign that runs during the busy stretch may pick up some of the credit. Give the usual level of sales room to move even when the media and event inputs are zero.
 
-Start with a **trend**, *β₀ + δt*. It lets the usual level drift by *δ* each week. Add **seasonality** to represent regular peaks and dips around that trend. The model uses a sine and cosine pair that repeats every 52 weeks and a second pair that repeats every 26 weeks. Write *ω = 2π / 52*.
+Start with a **trend**, \(\beta_0 + \delta t\). It lets the usual level drift by \(\delta\) each week. Add **seasonality** to represent regular peaks and dips around that trend. The model uses a sine and cosine pair that repeats every 52 weeks and a second pair that repeats every 26 weeks. Write \(\omega = 2\pi / 52\).
 
-**B(t) = β₀ + δt + a₁ sin(ωt) + b₁ cos(ωt) + a₂ sin(2ωt) + b₂ cos(2ωt)**
+$$
+\begin{aligned}
+B(t) &= \beta_0 + \delta t + a_1 \sin(\omega t) + b_1 \cos(\omega t) \\
+     &\quad {}+ a_2 \sin(2\omega t) + b_2 \cos(2\omega t)
+\end{aligned}
+$$
 
-The fitted coefficients on those repeating inputs determine the timing and size of the peaks and dips. Here **baseline** means the intercept, trend, and repeating seasonality. The product launch and Black Friday still have their own terms in *C(t)*.
+The fitted coefficients on those repeating inputs determine the timing and size of the peaks and dips. Here **baseline** means the intercept, trend, and repeating seasonality. The product launch and Black Friday still have their own terms in \(C(t)\).
 
 ![The store’s slow upward trend and a baseline that rises and falls around it over two years](../figures/p1_intro_baseline.png)
 
@@ -91,13 +107,15 @@ The fitted coefficients on those repeating inputs determine the timing and size 
 
 ## The full marketing mix model
 
-Replace the constant intercept with the baseline *B(t)*, keep the controls *C(t)*, and apply each channel’s adstock and saturation settings to its spend. The fitted sales in a week add up to
+Replace the constant intercept with the baseline \(B(t)\), keep the controls \(C(t)\), and apply each channel’s adstock and saturation settings to its spend. The fitted sales in a week add up to
 
-**ŷ(t) = B(t) + C(t) + ∑ⱼ βⱼ Hⱼ(Aⱼ(t))**
+$$
+\hat y(t) = B(t) + C(t) + \sum_j \beta_j H_j(A_j(t))
+$$
 
 Once the adstock and saturation settings are fixed, each transformed spend column is known. We can estimate the baseline, control, and media coefficients with the same least-squares method as before. The equation is linear in those fitted coefficients, while spending more can change modeled sales nonlinearly. I used the simulator’s own transformation settings for this fit. In a real project those settings need to be chosen or estimated too.
 
-Follow **week 18** down the three panels below. TV spends **$1.07k** that week. The campaign earlier in the month keeps adstock at **$17.77k**. With *K = 16* and *s = 2.2*, the Hill curve gives about **56%** of TV’s **$46k** response ceiling. Using unrounded values, that comes to **$25.65k** in simulated TV sales. Add **$199.66k** from the baseline, events, and other channels to get **$225.31k** in expected sales that week. These are the simulator’s components, so we can follow the calculation before looking at what the regression estimates from the sales history.
+Follow **week 18** down the three panels below. TV spends **$1.07k** that week. The campaign earlier in the month keeps adstock at **$17.77k**. With \(K = 16\) and \(s = 2.2\), the Hill curve gives about **56%** of TV’s **$46k** response ceiling. Using unrounded values, that comes to **$25.65k** in simulated TV sales. Add **$199.66k** from the baseline, events, and other channels to get **$225.31k** in expected sales that week. These are the simulator’s components, so we can follow the calculation before looking at what the regression estimates from the sales history.
 
 ![Three aligned plots showing TV spend and adstock, the response fraction, and expected sales before and after the TV contribution](../figures/p1_intro_tv_pipeline.png)
 

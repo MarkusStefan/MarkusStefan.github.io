@@ -1,3 +1,4 @@
 *test*
 /node_modules/
+/assets/katex/
 .DS_Store

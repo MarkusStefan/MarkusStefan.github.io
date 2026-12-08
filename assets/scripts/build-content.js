@@ -9,6 +9,7 @@ import { marked } from 'marked';
 import chokidar from 'chokidar';
 import { buildResearchReport } from './build-research-report.js';
 import { buildMmmSeries } from './build-mmm-series.js';
+import { buildMathAssets, mathStylesheet, renderMarkdown } from './render-math.js';
 
 const ROOT = process.cwd();
 const PROJECTS_MD = path.join(ROOT, 'content', 'projects');
@@ -82,18 +83,19 @@ function generatePagesFromDir(dir, outDir, baseUrl, templateName) {
 		const fp = path.join(dir, f);
 		const raw = fs.readFileSync(fp, 'utf8');
 		const parsed = matter(raw);
-		const htmlBody = marked.parse(parsed.content);
+		const htmlBody = renderMarkdown(parsed.content, { headerIds: true, mangle: true });
 		const title = parsed.data.title || parsed.data.name || f.replace('.md', '');
 		const date = parsed.data.date || '';
 		const slug = parsed.data.slug || slugify(f.replace('.md', ''));
 		const outPath = path.join(outDir, `${slug}.html`);
 		const pageHtml = template
 			.replace(/%title%/g, title)
-			.replace('%head%', '')
+			.replace('%head%', mathStylesheet(htmlBody, outDir))
+			.replace('%stylesheet%', '/assets/css/styles.css')
 			.replace('%articleClass%', '')
 			.replace('%navigation%', '')
 			.replace('%lede%', `\t\t\t\t<p class="lede">${date}</p>`)
-			.replace(/%content%/g, htmlBody)
+			.replace(/%content%/g, () => htmlBody)
 			.replace(/%baseurl%/g, baseUrl);
 
 		fs.writeFileSync(outPath, pageHtml, 'utf8');
@@ -150,6 +152,7 @@ function generatePagesFromDir(dir, outDir, baseUrl, templateName) {
 }
 
 function generateSite() {
+  buildMathAssets(ROOT);
   buildResearchReport();
 	buildMmmSeries(path.join(ROOT, 'blog', 'mmm'), loadTemplate('post_template.html'));
 	generateProjects();

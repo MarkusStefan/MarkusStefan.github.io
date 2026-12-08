@@ -777,6 +777,9 @@ html:not(.theme-retro) .git-connector-group.is-hovered .git-connector {
 .post { max-width: 760px; margin: 0 auto; }
 .post h1 { font-size: 36px; margin: 16px 0; }
 .post .post-meta { color: var(--muted); margin-bottom: 24px; }
+.math-display { margin: 1rem 0; padding-block: .25em; overflow-x: auto; }
+.math-display > .katex-display { margin: 0; min-width: max-content; }
+
 .post .post-body { border-top: 1px solid var(--border); padding-top: 20px; }
 .post .post-body pre { background: #fafafa; border: 1px solid var(--border); padding: 12px; overflow: auto; }
 .post .post-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }

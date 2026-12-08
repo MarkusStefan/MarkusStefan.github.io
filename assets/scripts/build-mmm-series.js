@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { marked } from 'marked';
+import { mathStylesheet, renderMarkdown } from './render-math.js';
 
 const seriesUrl = '/blog/mmm/';
 const partNames = ['part-1', 'part-2', 'part-3', 'part-4'];
 
-function renderMarkdown(markdown) {
-  return marked.parse(markdown, { headerIds: false, mangle: false }).replace(
+function renderArticle(markdown) {
+  return renderMarkdown(markdown).replace(
     /<p>(<img [^\n]+>)<\/p>\n<p><em>(Figure \d+\.[^\n]+)<\/em><\/p>/g,
     (_, image, caption) => `<figure>${image.replace('<img ', '<img loading="lazy" decoding="async" ')}<figcaption>${caption}</figcaption></figure>`,
   );
@@ -44,16 +44,18 @@ export function buildMmmSeries(directory, template) {
   for (const page of [landing, ...parts, guide]) {
     const partNumber = parts.indexOf(page) + 1;
     const title = partNumber ? `Part ${partNumber}. ${page.title}` : page.title;
-    const content = renderMarkdown(page.content).replace('<!-- SERIES_PARTS -->', () => partList);
+    const content = renderArticle(page.content).replace('<!-- SERIES_PARTS -->', () => partList);
+    const seriesStylesheet = path.relative(page.folder, path.join(directory, 'series.css'));
     const fields = {
       title: escapeHtml(title),
-      head: `\n\t\t<meta name="description" content="${escapeHtml(page.description)}" />\n\t\t<link rel="canonical" href="https://markusstefan.github.io${page.url}" />\n\t\t<link rel="stylesheet" href="${seriesUrl}series.css" />`,
+      head: `\n\t\t<meta name="description" content="${escapeHtml(page.description)}" />\n\t\t<link rel="canonical" href="https://markusstefan.github.io${page.url}" />\n\t\t<link rel="stylesheet" href="${seriesStylesheet}" />${mathStylesheet(content, page.folder)}`,
+      stylesheet: path.relative(page.folder, path.resolve('assets/css/styles.css')),
       articleClass: ' mmm-article',
       navigation: partNavigation(page, landing, parts),
       lede: page === landing ? `\t\t\t\t<p class="lede">${escapeHtml(page.description)}</p>` : '',
       content,
     };
-    const html = template.replace(/%(title|head|articleClass|navigation|lede|content)%/g, (_, field) => fields[field]);
+    const html = template.replace(/%(title|head|stylesheet|articleClass|navigation|lede|content)%/g, (_, field) => fields[field]);
     fs.writeFileSync(path.join(page.folder, 'index.html'), html);
   }
   console.log(`wrote ${parts.length} MMM articles, the series overview, and the reproducibility guide`);

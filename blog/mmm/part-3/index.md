@@ -31,7 +31,7 @@ The animation uses **Markov chain Monte Carlo (MCMC)** to draw values from that 
 
 *Figure 2. The dashed curve shows the prior. The histogram builds from 1,200 retained draws from one chain. Podcast remains far more uncertain than the other two channels.*
 
-For an analysis you intend to use, inspect traces across chains and use diagnostics such as rank-normalized R̂ and effective sample size. Those checks help you tell whether the sampler explored its target distribution. To assess the target itself, look at the model assumptions, the fit to relevant features of the data, and how the estimates respond to plausible alternatives. [MCMC diagnostics and rank-normalized R̂](https://arxiv.org/abs/1903.08008)
+For an analysis you intend to use, inspect traces across chains and use diagnostics such as rank-normalized \(\hat R\) and effective sample size. Those checks help you tell whether the sampler explored its target distribution. To assess the target itself, look at the model assumptions, the fit to relevant features of the data, and how the estimates respond to plausible alternatives. [MCMC diagnostics and rank-normalized \(\hat R\)](https://arxiv.org/abs/1903.08008)
 
 ## What can an experiment tell the MMM?
 
