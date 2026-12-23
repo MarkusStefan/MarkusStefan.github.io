@@ -12,7 +12,7 @@ import {
   CV_DATA,
   ZONES,
   loadManifestData,
-} from '/assets/js/site-data-3d.js?v=20261223b';
+} from '/assets/js/site-data-3d.js?v=20261223q';
 
 const FONT_SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif';
 const FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
@@ -106,12 +106,13 @@ const PALETTES = {
       branch: '#b9934c',
       quest: '#8b78b3',
     },
-    cardBgTop: 'rgba(28, 32, 40, 0.72)',
-    cardBgBot: 'rgba(15, 18, 24, 0.56)',
+    cardBgTop: 'rgba(26, 30, 38, 0.88)',
+    cardBgBot: 'rgba(17, 20, 26, 0.82)',
     cardBackTop: 'rgba(34, 39, 49, 0.54)',
     cardBackBot: 'rgba(16, 19, 25, 0.40)',
     cardGlassSheen: 'rgba(255, 255, 255, 0.10)',
     cardBorder: 'rgba(255, 255, 255, 0.24)',
+    cardInkLine: 'rgba(255, 255, 255, 0.18)',
     cardFg: '#f0f1f3',
     cardMuted: '#a6abb4',
     cardAccent: '#c8ced6',
@@ -143,26 +144,27 @@ const PALETTES = {
     fillColor: 0xedeae3,
     fillInt: 0.42,
     lanes: {
-      education: 0x1b6f50,
-      work: 0x245590,
-      branch: 0x9a6510,
-      quest: 0x623d90,
+      education: 0x0b5d3f,
+      work: 0x13448a,
+      branch: 0x874f00,
+      quest: 0x4c2685,
     },
     laneHex: {
-      education: '#1b6f50',
-      work: '#245590',
-      branch: '#9a6510',
-      quest: '#623d90',
+      education: '#0b5d3f',
+      work: '#13448a',
+      branch: '#874f00',
+      quest: '#4c2685',
     },
-    cardBgTop: 'rgba(253, 252, 249, 0.76)',
-    cardBgBot: 'rgba(238, 235, 229, 0.58)',
-    cardBackTop: 'rgba(250, 248, 244, 0.58)',
-    cardBackBot: 'rgba(232, 228, 220, 0.44)',
-    cardGlassSheen: 'rgba(255, 255, 255, 0.54)',
-    cardBorder: 'rgba(255, 255, 255, 0.78)',
-    cardFg: '#161920',
-    cardMuted: '#474f5c',
-    cardAccent: '#234572',
+    cardBgTop: 'rgba(255, 254, 251, 0.96)',
+    cardBgBot: 'rgba(248, 246, 241, 0.93)',
+    cardBackTop: 'rgba(252, 250, 246, 0.78)',
+    cardBackBot: 'rgba(238, 234, 227, 0.68)',
+    cardGlassSheen: 'rgba(255, 255, 255, 0.30)',
+    cardBorder: 'rgba(255, 255, 255, 0.92)',
+    cardInkLine: 'rgba(15, 23, 42, 0.15)',
+    cardFg: '#05070a',
+    cardMuted: '#11161f',
+    cardAccent: '#092b5c',
   },
 };
 
@@ -348,17 +350,26 @@ function pumpImageQueue() {
   }
 }
 
+let cardTexAnisotropy = 8;
+let steleTexScale = 1.75;
+let galleryTexScale = 1.5;
+
 /**
  * Generates an iconic, scannable 3D milestone plaque featuring the official institution logo,
  * year, institution name, and role title (detailed body text lives cleanly in the HUD card).
  */
 function createTunnelMilestoneTexture({ node, index, total, getPal }) {
+  const w = 768;
+  const h = 540;
+  const scale = steleTexScale;
   const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 540;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
+  tex.anisotropy = cardTexAnisotropy;
   tex.colorSpace = THREE.SRGBColorSpace;
 
   let logoImg = null;
@@ -366,9 +377,9 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
 
   function draw() {
     const pal = getPal();
-    const w = canvas.width;
-    const h = canvas.height;
     const laneCol = pal.laneHex[node.group] || pal.cardAccent;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if ('textRendering' in ctx) ctx.textRendering = 'geometricPrecision';
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 24);
@@ -412,7 +423,7 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
     // Header row: Branch tag & Gate number
     const branchLabel = (LANE_META[node.group]?.label || node.group).toUpperCase();
     ctx.fillStyle = laneCol;
-    ctx.font = `700 22px ${FONT_MONO}`;
+    ctx.font = `700 26px ${FONT_MONO}`;
     ctx.fillText(branchLabel, pad, 56);
 
     const stepStr = `${String(index + 1).padStart(2, '0')} / ${total}`;
@@ -422,24 +433,26 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
 
     // Official Institution Logo Medallion Plate
     const plateX = pad;
-    const plateY = 84;
+    const plateY = 82;
     const plateW = w - pad * 2;
-    const plateH = 186;
+    const plateH = 192;
 
     ctx.save();
     drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 16);
     ctx.fillStyle = node.logoDarkBg ? '#0d1526' : '#ffffff';
     ctx.fill();
-    ctx.strokeStyle = node.logoDarkBg ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)';
+    ctx.strokeStyle = node.logoDarkBg ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.16)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.clip();
 
     if (logoImg) {
-      drawContainImage(ctx, logoImg, plateX + 34, plateY + 24, plateW - 68, plateH - 48);
+      if ('filter' in ctx) ctx.filter = 'saturate(1.16) contrast(1.07)';
+      drawContainImage(ctx, logoImg, plateX + 24, plateY + 16, plateW - 48, plateH - 32);
+      if ('filter' in ctx) ctx.filter = 'none';
     } else {
       ctx.fillStyle = node.logoDarkBg ? '#ffffff' : '#0f172a';
-      ctx.font = `700 34px ${FONT_SANS}`;
+      ctx.font = `700 36px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(node.institution || node.shortTitle, plateX + plateW / 2, plateY + plateH / 2);
@@ -450,33 +463,32 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
 
     // Date & Year
     ctx.fillStyle = pal.cardAccent;
-    ctx.font = `600 24px ${FONT_MONO}`;
-    ctx.fillText(node.date || '', pad, plateY + plateH + 54);
+    ctx.font = `700 27px ${FONT_MONO}`;
+    ctx.fillText(node.date || '', pad, plateY + plateH + 50);
 
     // Institution name
     ctx.fillStyle = pal.cardFg;
-    ctx.font = `700 40px ${FONT_SANS}`;
+    ctx.font = `700 44px ${FONT_SANS}`;
     const instLines = wrapText(ctx, node.institution || node.shortTitle, w - pad * 2, 1);
-    ctx.fillText(instLines[0] || '', pad, plateY + plateH + 114);
+    ctx.fillText(instLines[0] || '', pad, plateY + plateH + 108);
 
     // Role title
     ctx.fillStyle = pal.cardMuted;
-    ctx.font = `500 30px ${FONT_SANS}`;
+    ctx.font = `600 34px ${FONT_SANS}`;
     const roleLines = wrapText(ctx, node.roleTitle || node.title, w - pad * 2, 2);
-    let ry = plateY + plateH + 162;
+    let ry = plateY + plateH + 156;
     for (const ln of roleLines) {
       ctx.fillText(ln, pad, ry);
-      ry += 36;
+      ry += 40;
     }
 
-    // Subtle flip-card interaction cue
+    // Crisp flip-card interaction cue
     ctx.fillStyle = pal.cardMuted;
-    ctx.globalAlpha = 0.72;
-    ctx.font = `600 18px ${FONT_MONO}`;
+    ctx.globalAlpha = 1;
+    ctx.font = `700 24px ${FONT_MONO}`;
     const hintStr = 'Click to flip ↻';
     const hw = ctx.measureText(hintStr).width;
-    ctx.fillText(hintStr, w - pad - hw, h - 24);
-    ctx.globalAlpha = 1;
+    ctx.fillText(hintStr, w - pad - hw, h - 22);
     ctx.restore();
 
     tex.needsUpdate = true;
@@ -509,12 +521,17 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
  * replacing the old top-right HUD explainer panel.
  */
 function createTunnelBackTexture({ node, index, total, getPal }) {
+  const w = 1024;
+  const h = 720;
+  const scale = steleTexScale;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 720;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
+  tex.anisotropy = cardTexAnisotropy;
   tex.colorSpace = THREE.SRGBColorSpace;
 
   let logoImg = null;
@@ -522,9 +539,9 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
 
   function draw() {
     const pal = getPal();
-    const w = canvas.width;
-    const h = canvas.height;
     const laneCol = pal.laneHex[node.group] || pal.cardAccent;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if ('textRendering' in ctx) ctx.textRendering = 'geometricPrecision';
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 28);
@@ -568,7 +585,7 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     ctx.beginPath();
     ctx.arc(pad + 9, 64, 9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = `700 24px ${FONT_MONO}`;
+    ctx.font = `700 27px ${FONT_MONO}`;
     ctx.fillText(branchLabel, pad + 30, 72);
 
     const stepStr = `${String(index + 1).padStart(2, '0')} / ${total}`;
@@ -577,22 +594,24 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     ctx.fillText(stepStr, w - pad - sw, 72);
 
     // Compact official logo medallion + institution & date header
-    const badgeW = 148;
-    const badgeH = 84;
-    const badgeY = 112;
+    const badgeW = 166;
+    const badgeH = 92;
+    const badgeY = 110;
     ctx.save();
     drawRoundedRect(ctx, pad, badgeY, badgeW, badgeH, 12);
     ctx.fillStyle = node.logoDarkBg ? '#0d1526' : '#ffffff';
     ctx.fill();
-    ctx.strokeStyle = node.logoDarkBg ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.14)';
+    ctx.strokeStyle = node.logoDarkBg ? 'rgba(255,255,255,0.24)' : 'rgba(15,23,42,0.18)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.clip();
     if (logoImg) {
-      drawContainImage(ctx, logoImg, pad + 14, badgeY + 12, badgeW - 28, badgeH - 24);
+      if ('filter' in ctx) ctx.filter = 'saturate(1.16) contrast(1.07)';
+      drawContainImage(ctx, logoImg, pad + 10, badgeY + 8, badgeW - 20, badgeH - 16);
+      if ('filter' in ctx) ctx.filter = 'none';
     } else {
       ctx.fillStyle = node.logoDarkBg ? '#ffffff' : '#0f172a';
-      ctx.font = `700 22px ${FONT_SANS}`;
+      ctx.font = `700 24px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(node.shortTitle || node.institution, pad + badgeW / 2, badgeY + badgeH / 2);
@@ -604,44 +623,44 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     const metaX = pad + badgeW + 26;
     const metaW = w - pad - metaX;
     ctx.fillStyle = pal.cardFg;
-    ctx.font = `700 32px ${FONT_SANS}`;
+    ctx.font = `700 36px ${FONT_SANS}`;
     const instLn = wrapText(ctx, node.institution || node.shortTitle, metaW, 1)[0] || '';
-    ctx.fillText(instLn, metaX, badgeY + 34);
+    ctx.fillText(instLn, metaX, badgeY + 38);
 
     ctx.fillStyle = pal.cardAccent;
-    ctx.font = `600 24px ${FONT_MONO}`;
-    ctx.fillText(node.date || '', metaX, badgeY + 70);
+    ctx.font = `700 29px ${FONT_MONO}`;
+    ctx.fillText(node.date || '', metaX, badgeY + 76);
 
     // Subtle divider under header
-    ctx.strokeStyle = pal.cardBorder;
+    ctx.strokeStyle = pal.cardInkLine || pal.cardBorder;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(pad, 228);
-    ctx.lineTo(w - pad, 228);
+    ctx.moveTo(pad, 236);
+    ctx.lineTo(w - pad, 236);
     ctx.stroke();
 
     // Full milestone title
     ctx.fillStyle = pal.cardFg;
-    ctx.font = `700 38px ${FONT_SANS}`;
+    ctx.font = `700 42px ${FONT_SANS}`;
     const titleLines = wrapText(ctx, node.roleTitle || node.title, w - pad * 2, 2);
-    let ty = 290;
+    let ty = 300;
     for (const ln of titleLines) {
       ctx.fillText(ln, pad, ty);
-      ty += 48;
+      ty += 52;
     }
 
     // Description prose (generous readable size & line-height)
     ctx.fillStyle = pal.cardMuted;
-    ctx.font = `400 31px ${FONT_SANS}`;
-    const descLines = wrapText(ctx, node.description || '', w - pad * 2, 6);
+    ctx.font = `600 35px ${FONT_SANS}`;
+    const descLines = wrapText(ctx, node.description || '', w - pad * 2, titleLines.length > 1 ? 5 : 6);
     let dy = ty + 24;
     for (const ln of descLines) {
       ctx.fillText(ln, pad, dy);
-      dy += 44;
+      dy += 48;
     }
 
     // Footer bar
-    ctx.strokeStyle = pal.cardBorder;
+    ctx.strokeStyle = pal.cardInkLine || pal.cardBorder;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(pad, h - 78);
@@ -649,13 +668,13 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     ctx.stroke();
 
     ctx.fillStyle = pal.cardMuted;
-    ctx.font = `600 21px ${FONT_MONO}`;
-    ctx.fillText(node.year || '', pad, h - 38);
+    ctx.font = `700 27px ${FONT_MONO}`;
+    ctx.fillText(node.year || '', pad, h - 34);
 
     ctx.fillStyle = laneCol;
     const backHint = 'Click card to flip back ↺';
     const bw = ctx.measureText(backHint).width;
-    ctx.fillText(backHint, w - pad - bw, h - 38);
+    ctx.fillText(backHint, w - pad - bw, h - 34);
     ctx.restore();
 
     tex.needsUpdate = true;
@@ -688,13 +707,15 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
  * technology logo on a balanced high-contrast backing with subtle category ring.
  */
 function createSkillMedallionTexture({ skill, accentHex, getPal }) {
-  const size = 512;
+  const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
+  tex.anisotropy = cardTexAnisotropy;
   tex.colorSpace = THREE.SRGBColorSpace;
 
   let logoImg = null;
@@ -705,6 +726,7 @@ function createSkillMedallionTexture({ skill, accentHex, getPal }) {
     const cx = size / 2;
     const cy = size / 2;
     const r = size / 2;
+    if ('textRendering' in ctx) ctx.textRendering = 'geometricPrecision';
     ctx.clearRect(0, 0, size, size);
 
     // Satin porcelain face (dark backing only if logo requires it)
@@ -714,46 +736,47 @@ function createSkillMedallionTexture({ skill, accentHex, getPal }) {
       grad.addColorStop(1, '#0d1526');
     } else {
       grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.75, '#f6f7f9');
-      grad.addColorStop(1, '#e6e8ed');
+      grad.addColorStop(0.78, '#f8f9fb');
+      grad.addColorStop(1, '#e8eaef');
     }
     ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.clip();
 
     if (logoImg) {
       // Generous circular safe inset so square/wide marks never touch the bezel
-      const box = size * 0.58;
+      const box = size * 0.62;
+      if ('filter' in ctx) ctx.filter = 'saturate(1.16) contrast(1.07)';
       drawContainImage(ctx, logoImg, (size - box) / 2, (size - box) / 2, box, box);
+      if ('filter' in ctx) ctx.filter = 'none';
     } else {
-      ctx.fillStyle = skill.logoDarkBg ? '#f8fafc' : '#181a1e';
-      ctx.font = `700 72px ${FONT_SANS}`;
+      ctx.fillStyle = skill.logoDarkBg ? '#f8fafc' : '#11161f';
+      ctx.font = `700 144px ${FONT_SANS}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(skill.name, cx, cy);
     }
     ctx.restore();
 
-    // Delicate inner category accent hairline ring
+    // Crisp inner category accent ring
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 12, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r - 22, 0, Math.PI * 2);
     ctx.strokeStyle = accentHex;
-    ctx.globalAlpha = 0.46;
-    ctx.lineWidth = 4;
+    ctx.globalAlpha = 0.62;
+    ctx.lineWidth = 8;
     ctx.stroke();
 
     // Subtle outer rim bevel hairline
     ctx.globalAlpha = 1;
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
-    ctx.strokeStyle = skill.logoDarkBg ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.10)';
-    ctx.lineWidth = 2;
+    ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
+    ctx.strokeStyle = skill.logoDarkBg ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.14)';
+    ctx.lineWidth = 4;
     ctx.stroke();
 
-    // Keep linter happy about pal dependency for future theme updates
     void pal;
     tex.needsUpdate = true;
   }
@@ -827,8 +850,8 @@ function createCardBackTexture(getPal) {
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, h);
 
-    const ink = isLight ? 'rgba(22, 25, 32, 0.22)' : 'rgba(240, 242, 246, 0.18)';
-    const inkStrong = isLight ? 'rgba(22, 25, 32, 0.44)' : 'rgba(240, 242, 246, 0.40)';
+    const ink = isLight ? 'rgba(18, 22, 30, 0.30)' : 'rgba(240, 242, 246, 0.22)';
+    const inkStrong = isLight ? 'rgba(18, 22, 30, 0.58)' : 'rgba(240, 242, 246, 0.46)';
 
     ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2;
@@ -888,22 +911,27 @@ function createCardBackTexture(getPal) {
 }
 
 function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, animatedGrid, animatedSrc, containImage, coverTop, getPal, maxWidth = 768, maxHeight = 960 }) {
+  const scale = galleryTexScale;
   const canvasGray = document.createElement('canvas');
-  canvasGray.width = maxWidth;
-  canvasGray.height = maxHeight;
+  canvasGray.width = Math.round(maxWidth * scale);
+  canvasGray.height = Math.round(maxHeight * scale);
   const ctxGray = canvasGray.getContext('2d');
+  ctxGray.imageSmoothingEnabled = true;
+  ctxGray.imageSmoothingQuality = 'high';
 
   const canvasColor = document.createElement('canvas');
-  canvasColor.width = maxWidth;
-  canvasColor.height = maxHeight;
+  canvasColor.width = Math.round(maxWidth * scale);
+  canvasColor.height = Math.round(maxHeight * scale);
   const ctxColor = canvasColor.getContext('2d');
+  ctxColor.imageSmoothingEnabled = true;
+  ctxColor.imageSmoothingQuality = 'high';
 
   const texGray = new THREE.CanvasTexture(canvasGray);
-  texGray.anisotropy = 8;
+  texGray.anisotropy = cardTexAnisotropy;
   texGray.colorSpace = THREE.SRGBColorSpace;
 
   const texColor = new THREE.CanvasTexture(canvasColor);
-  texColor.anisotropy = 8;
+  texColor.anisotropy = cardTexAnisotropy;
   texColor.colorSpace = THREE.SRGBColorSpace;
 
   const loadedImages = new Map();
@@ -927,12 +955,17 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
 
   function drawImageAreaInto(ctx, targetTex, isGrayscale) {
     const pal = getPal();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.save();
     drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 12);
     ctx.clip();
 
-    const applyGray = isGrayscale && 'filter' in ctx;
-    if (applyGray) ctx.filter = 'grayscale(100%) contrast(1.04)';
+    const applyFilter = 'filter' in ctx;
+    if (applyFilter) {
+      ctx.filter = isGrayscale
+        ? 'grayscale(100%) contrast(1.16) brightness(1.02)'
+        : 'saturate(1.16) contrast(1.07)';
+    }
 
     if (Array.isArray(imageGrid) && imageGrid.length >= 4) {
       ctx.fillStyle = '#0d1117';
@@ -977,21 +1010,25 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
       }
     }
 
-    if (applyGray) ctx.filter = 'none';
+    if (applyFilter) ctx.filter = 'none';
     if (isGrayscale && !('filter' in ctx)) {
       try {
-        const imgData = ctx.getImageData(imgX, imgY, imgW, imgH);
+        const sx = Math.round(imgX * scale);
+        const sy = Math.round(imgY * scale);
+        const sw = Math.round(imgW * scale);
+        const sh = Math.round(imgH * scale);
+        const imgData = ctx.getImageData(sx, sy, sw, sh);
         const d = imgData.data;
         for (let i = 0; i < d.length; i += 4) {
           const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
           d[i] = d[i + 1] = d[i + 2] = lum;
         }
-        ctx.putImageData(imgData, imgX, imgY);
+        ctx.putImageData(imgData, sx, sy);
       } catch {}
     }
     ctx.restore();
 
-    ctx.strokeStyle = pal.cardBorder;
+    ctx.strokeStyle = pal.cardInkLine || pal.cardBorder;
     ctx.lineWidth = 1.5;
     drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 12);
     ctx.stroke();
@@ -1003,6 +1040,8 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     const pal = getPal();
     const w = maxWidth;
     const h = maxHeight;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if ('textRendering' in ctx) ctx.textRendering = 'geometricPrecision';
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 24);
@@ -1031,26 +1070,26 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
 
     const textTop = imgY + imgH + 46;
     ctx.fillStyle = pal.cardAccent;
-    ctx.font = `600 20px ${FONT_MONO}`;
+    ctx.font = `700 25px ${FONT_MONO}`;
     ctx.fillText(String(kicker || '').toUpperCase(), pad, textTop);
 
-    ctx.strokeStyle = pal.cardBorder;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = pal.cardInkLine || pal.cardBorder;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(pad, textTop + 14);
-    ctx.lineTo(pad + 56, textTop + 14);
+    ctx.lineTo(pad + 60, textTop + 14);
     ctx.stroke();
 
     ctx.fillStyle = pal.cardFg;
-    ctx.font = `700 36px ${FONT_SANS}`;
+    ctx.font = `700 39px ${FONT_SANS}`;
     const titleLines = wrapText(ctx, title, w - pad * 2, 4);
     let ty = textTop + 62;
     for (const ln of titleLines) {
       ctx.fillText(ln, pad, ty);
-      ty += 45;
+      ty += 48;
     }
 
-    ctx.strokeStyle = pal.cardBorder;
+    ctx.strokeStyle = pal.cardInkLine || pal.cardBorder;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(pad, h - 94);
@@ -1058,16 +1097,16 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     ctx.stroke();
 
     ctx.fillStyle = pal.cardMuted;
-    ctx.font = `500 21px ${FONT_MONO}`;
-    const metaLines = wrapText(ctx, meta || '', w - pad * 2 - 148, 1);
+    ctx.font = `700 26px ${FONT_MONO}`;
+    const metaLines = wrapText(ctx, meta || '', w - pad * 2 - 165, 1);
     const metaText = (metaLines[0] || '').replace(/[\s·,;–—-]+(…)?$/, '$1');
-    ctx.fillText(metaText, pad, h - 48);
+    ctx.fillText(metaText, pad, h - 44);
 
     ctx.fillStyle = pal.cardAccent;
-    ctx.font = `600 21px ${FONT_MONO}`;
+    ctx.font = `700 26px ${FONT_MONO}`;
     const openLabel = 'OPEN →';
     const ow = ctx.measureText(openLabel).width;
-    ctx.fillText(openLabel, w - pad - ow, h - 48);
+    ctx.fillText(openLabel, w - pad - ow, h - 44);
     ctx.restore();
 
     targetTex.needsUpdate = true;
@@ -1341,6 +1380,7 @@ export async function mount3DMode({
         <button type="button" class="w3d-subrail-step" id="w3dSubrailNext" aria-label="Next item" title="Next">›</button>
       </div>
 
+      <div class="w3d-avatar-bubble" id="w3dAvatarBubble" role="status" aria-live="polite" aria-hidden="true">Stop clicking me!</div>
       <div class="w3d-tooltip" id="w3dTooltip" aria-hidden="true"></div>
 
       <div class="w3d-dock-wrap">
@@ -1394,6 +1434,9 @@ export async function mount3DMode({
 
   const isMobileViewport = () => window.innerWidth <= 768;
   const maxDpr = () => (isMobileViewport() ? 1.5 : 2);
+  cardTexAnisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 8);
+  steleTexScale = isMobileViewport() ? 1.25 : 1.75;
+  galleryTexScale = isMobileViewport() ? 1.0 : 1.5;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr()));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1733,7 +1776,7 @@ export async function mount3DMode({
     });
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = cardTexAnisotropy;
     return t;
   }
 
@@ -2127,16 +2170,16 @@ export async function mount3DMode({
   addFloorBranch(4, 1, 4.52, 0, 'work', 0.044);
   addFloorMergeDot(4.52, 0, 'work');
 
-  // 5. Continuous BAWAG work trunk (lane 1): fork n7 (7) -> n6 (8) -> n4 (9) -> n3 (11) -> n2 (12) -> arrow
+  // 5. Continuous work trunk (lane 1): fork n7 (7) -> n6 (8) -> n4 (9) -> n3 (11) -> n2 (12) -> n0 (14) -> arrow
   addFloorBranch(7, 0, 8, 1, 'work', 0.052);
-  addFloorStraight(8, 1, 13.7, 1, 'work', 0.056);
-  addFloorArrow(13.86, 1, 'work');
+  addFloorStraight(8, 1, 14.7, 1, 'work', 0.056);
+  addFloorArrow(14.86, 1, 'work');
 
-  // Continuation tracks beyond TU Wien / BAWAG dissolving into the open horizon ahead
+  // Continuation tracks beyond TU Wien / Tech+IP dissolving into the open horizon ahead
   [
-    { lane: 0, group: 'education' },
-    { lane: 1, group: 'work' },
-  ].forEach(({ lane, group }) => {
+    { lane: 0, group: 'education', fromOrder: 13.88 },
+    { lane: 1, group: 'work', fromOrder: 14.88 },
+  ].forEach(({ lane, group, fromOrder }) => {
     const extMat = new THREE.MeshBasicMaterial({
       color: getPalette(isAlt).lanes[group],
       alphaMap: apronAlphaMap,
@@ -2147,7 +2190,7 @@ export async function mount3DMode({
     const extLen = APRON_LEN + 6;
     const extMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.048, extLen), extMat);
     extMesh.rotation.x = -Math.PI / 2;
-    extMesh.position.set(LANE_X[lane], FLOOR_DECK_TOP + 0.008, milestoneZ(13.88) - extLen / 2);
+    extMesh.position.set(LANE_X[lane], FLOOR_DECK_TOP + 0.008, milestoneZ(fromOrder) - extLen / 2);
     tunnelGroup.add(extMesh);
     themeUpdaters.push((pal) => extMat.color.setHex(pal.lanes[group]));
   });
@@ -2286,6 +2329,7 @@ export async function mount3DMode({
 
     const steleHousing = new THREE.Mesh(steleGlassGeo, steleHousingMat);
     steleHousing.castShadow = false;
+    steleHousing.renderOrder = 1;
     steleGroup.add(steleHousing);
 
     const steleEdgeMat = new THREE.LineBasicMaterial({
@@ -2295,21 +2339,20 @@ export async function mount3DMode({
       depthWrite: false,
     });
     const steleEdgeLines = new THREE.LineSegments(steleEdgeGeo, steleEdgeMat);
+    steleEdgeLines.renderOrder = 2;
     steleGroup.add(steleEdgeLines);
 
-    const steleFaceMat = new THREE.MeshStandardMaterial({
+    const steleFaceMat = new THREE.MeshBasicMaterial({
       map: plate.texture,
-      emissive: 0xffffff,
-      emissiveMap: plate.texture,
-      emissiveIntensity: isAlt ? 0.08 : 0.18,
-      roughness: 0.26,
-      metalness: 0.02,
+      color: isAlt ? 0xffffff : 0xeef1f6,
       transparent: true,
-      opacity: 0.96,
-      depthWrite: false,
+      opacity: 1,
+      depthWrite: true,
+      toneMapped: false,
     });
     const steleFace = new THREE.Mesh(steleFaceGeo, steleFaceMat);
-    steleFace.position.z = 0.020;
+    steleFace.position.z = 0.026;
+    steleFace.renderOrder = 3;
     steleFace.receiveShadow = false;
     steleFace.userData = {
       interactive: true,
@@ -2324,20 +2367,18 @@ export async function mount3DMode({
     steleGroup.add(steleFace);
     clickable.push(steleFace);
 
-    const steleBackMat = new THREE.MeshStandardMaterial({
+    const steleBackMat = new THREE.MeshBasicMaterial({
       map: backPlate.texture,
-      emissive: 0xffffff,
-      emissiveMap: backPlate.texture,
-      emissiveIntensity: isAlt ? 0.08 : 0.22,
-      roughness: 0.26,
-      metalness: 0.02,
+      color: isAlt ? 0xffffff : 0xeef1f6,
       transparent: true,
-      opacity: 0.98,
-      depthWrite: false,
+      opacity: 1,
+      depthWrite: true,
+      toneMapped: false,
     });
     const steleBack = new THREE.Mesh(steleFaceGeo, steleBackMat);
-    steleBack.position.z = -0.020;
+    steleBack.position.z = -0.026;
     steleBack.rotation.y = Math.PI;
+    steleBack.renderOrder = 3;
     steleBack.receiveShadow = false;
     steleBack.userData = {
       interactive: true,
@@ -2393,8 +2434,8 @@ export async function mount3DMode({
       g.steleMetalMat.color.setHex(pal.metal);
       g.steleHousingMat.color.setHex(alt ? 0xffffff : 0x9ab0ca);
       g.steleEdgeMat.color.setHex(alt ? 0x8f98a6 : 0xdce4f0);
-      g.steleFaceMat.emissiveIntensity = alt ? 0.08 : 0.18;
-      g.steleBackMat.emissiveIntensity = alt ? 0.08 : 0.22;
+      g.steleFaceMat.color.setHex(alt ? 0xffffff : 0xeef1f6);
+      g.steleBackMat.color.setHex(alt ? 0xffffff : 0xeef1f6);
     });
   });
 
@@ -2512,7 +2553,7 @@ export async function mount3DMode({
     interactive: true,
     kind: 'about-portrait',
     title: PROFILE.name,
-    kicker: 'Click to explore Trajectory',
+    kicker: 'Interactive Portrait',
   };
 
   // Lightweight invisible hitbox matching the circular medallion
@@ -2847,57 +2888,57 @@ export async function mount3DMode({
     const housingGeo = new THREE.BoxGeometry(width, height, depth);
     const housing = new THREE.Mesh(housingGeo, housingMat);
     housing.castShadow = false;
+    housing.renderOrder = 1;
     housing.userData = { ...userData, parentGroup: group };
     group.add(housing);
 
     const edgeLines = new THREE.LineSegments(new THREE.EdgesGeometry(housingGeo), edgeMat);
+    edgeLines.renderOrder = 2;
     group.add(edgeLines);
 
     const accentBar = new THREE.Mesh(new THREE.BoxGeometry(width * 0.88, 0.012, depth + 0.006), accentMat);
     accentBar.position.y = -height / 2 + 0.012;
+    accentBar.renderOrder = 2;
     accentBar.userData = { ...userData, parentGroup: group };
     group.add(accentBar);
 
     const faceGeo = new THREE.PlaneGeometry(width - 0.14, height - 0.16);
 
-    // Default resting face: true grayscale B&W artwork over translucent frosted glass canvas
-    const grayMat = new THREE.MeshStandardMaterial({
+    // Default resting face: true grayscale B&W artwork rendered without Fresnel envMap washout
+    const grayMat = new THREE.MeshBasicMaterial({
       map: plate.texGray,
-      emissive: 0xffffff,
-      emissiveMap: plate.texGray,
-      emissiveIntensity: isAlt ? 0.08 : 0.10,
-      roughness: 0.26,
-      metalness: 0.02,
+      color: isAlt ? 0xffffff : 0xeef1f6,
       transparent: true,
-      opacity: 0.98,
-      depthWrite: false,
+      opacity: 1,
+      depthWrite: true,
+      toneMapped: false,
     });
     const faceGray = new THREE.Mesh(faceGeo, grayMat);
-    faceGray.position.z = depth / 2 + 0.004;
+    faceGray.position.z = depth / 2 + 0.008;
+    faceGray.renderOrder = 4;
     faceGray.userData = { ...userData, parentGroup: group };
     group.add(faceGray);
     clickable.push(faceGray, housing, accentBar);
 
-    // Hover overlay face: full native color (crossfades smoothly 0 -> 1 on hover)
-    const colorMat = new THREE.MeshStandardMaterial({
+    // Hover overlay face: full native vibrant color (crossfades smoothly 0 -> 1 on hover)
+    const colorMat = new THREE.MeshBasicMaterial({
       map: plate.texColor,
-      emissive: 0xffffff,
-      emissiveMap: plate.texColor,
-      emissiveIntensity: isAlt ? 0.10 : 0.12,
-      roughness: 0.24,
-      metalness: 0.02,
+      color: isAlt ? 0xffffff : 0xf2f4f8,
       transparent: true,
       opacity: 0,
       depthWrite: false,
+      toneMapped: false,
     });
     const faceColor = new THREE.Mesh(faceGeo, colorMat);
-    faceColor.position.z = depth / 2 + 0.007;
+    faceColor.position.z = depth / 2 + 0.011;
+    faceColor.renderOrder = 5;
     faceColor.userData = { ...userData, parentGroup: group };
     group.add(faceColor);
 
     const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.14, height - 0.16), backMat);
     backPlate.rotation.y = Math.PI;
-    backPlate.position.z = -depth / 2 - 0.004;
+    backPlate.position.z = -depth / 2 - 0.008;
+    backPlate.renderOrder = 3;
     group.add(backPlate);
 
     const fadeEntries = [
@@ -2905,7 +2946,7 @@ export async function mount3DMode({
       { mat: edgeMat, baseOp: isAlt ? 0.44 : 0.40, hoverBoost: 0.34 },
       { mat: accentMat, baseOp: isAlt ? 0.48 : 0.42, hoverBoost: 0.32 },
       { mat: backMat, baseOp: 0.96 },
-      { mat: grayMat, baseOp: 0.98 },
+      { mat: grayMat, baseOp: 1.0 },
     ];
 
     group.userData = {
@@ -2925,8 +2966,8 @@ export async function mount3DMode({
       fadeEntries[1].baseOp = alt ? 0.44 : 0.40;
       accentMat.color.setHex(pal.frameTrim);
       fadeEntries[2].baseOp = alt ? 0.48 : 0.42;
-      grayMat.emissiveIntensity = alt ? 0.08 : 0.10;
-      colorMat.emissiveIntensity = alt ? 0.10 : 0.12;
+      grayMat.color.setHex(alt ? 0xffffff : 0xeef1f6);
+      colorMat.color.setHex(alt ? 0xffffff : 0xf2f4f8);
     });
     return { group, face: faceGray };
   }
@@ -3185,15 +3226,12 @@ export async function mount3DMode({
     rimMesh.castShadow = true;
     nodeGroup.add(rimMesh);
 
-    const faceMat = new THREE.MeshStandardMaterial({
+    const faceMat = new THREE.MeshBasicMaterial({
       map: medTex.texture,
-      emissive: 0xffffff,
-      emissiveMap: medTex.texture,
-      emissiveIntensity: isAlt ? 0.14 : 0.26,
-      roughness: 0.36,
-      metalness: 0.02,
+      color: isAlt ? 0xffffff : 0xf2f4f8,
       transparent: true,
       opacity: 1,
+      toneMapped: false,
     });
 
     const frontFace = new THREE.Mesh(faceGeo, faceMat);
@@ -3306,7 +3344,7 @@ export async function mount3DMode({
       sn.rimMat.color.setHex(alt ? 0xa3acb8 : pal.metal);
       sn.rimMat.roughness = alt ? 0.34 : 0.28;
       sn.rimMat.metalness = alt ? 0.58 : 0.82;
-      sn.faceMat.emissiveIntensity = alt ? 0.14 : 0.26;
+      sn.faceMat.color.setHex(alt ? 0xffffff : 0xf2f4f8);
     });
     skillEdges.forEach(e => {
       e.baseOpacity = e.weight >= 3 ? (alt ? 0.36 : 0.44) : e.weight === 2 ? (alt ? 0.24 : 0.30) : (alt ? 0.11 : 0.14);
@@ -3329,7 +3367,52 @@ export async function mount3DMode({
   const subrailEl = root.querySelector('#w3dSubrail');
   const subrailPrevBtn = root.querySelector('#w3dSubrailPrev');
   const subrailNextBtn = root.querySelector('#w3dSubrailNext');
+  const avatarBubbleEl = root.querySelector('#w3dAvatarBubble');
   const tooltipEl = root.querySelector('#w3dTooltip');
+  let avatarBubbleTimer = 0;
+  let avatarBubbleActive = false;
+  let avatarShake = 0;
+  let avatarShakePhase = 0;
+  const avatarBubbleVec = new THREE.Vector3();
+
+  function positionAvatarBubble() {
+    if (!avatarBubbleEl || !avatarBubbleActive) return;
+    avatarBubbleVec.set(0, PORTRAIT_R + 0.34, 0.05);
+    avatarReliefGroup.localToWorld(avatarBubbleVec);
+    avatarBubbleVec.project(camera);
+    const sx = (avatarBubbleVec.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-avatarBubbleVec.y * 0.5 + 0.5) * window.innerHeight;
+    const clampedX = Math.max(115, Math.min(window.innerWidth - 115, sx));
+    const clampedY = Math.max(96, Math.min(window.innerHeight - 130, sy));
+    avatarBubbleEl.style.left = `${clampedX.toFixed(1)}px`;
+    avatarBubbleEl.style.top = `${clampedY.toFixed(1)}px`;
+  }
+
+  function hideAvatarBubble() {
+    clearTimeout(avatarBubbleTimer);
+    avatarBubbleTimer = 0;
+    avatarBubbleActive = false;
+    if (avatarBubbleEl) {
+      avatarBubbleEl.classList.remove('is-visible');
+      avatarBubbleEl.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function showAvatarBubble() {
+    if (!avatarBubbleEl) return;
+    avatarBubbleActive = true;
+    avatarShake = isReduced ? 0 : 1;
+    avatarShakePhase = 0;
+    positionAvatarBubble();
+    avatarBubbleEl.textContent = 'Stop clicking me!';
+    avatarBubbleEl.classList.remove('is-pop');
+    void avatarBubbleEl.offsetWidth;
+    avatarBubbleEl.classList.add('is-visible', 'is-pop');
+    avatarBubbleEl.setAttribute('aria-hidden', 'false');
+    tooltipEl.classList.remove('is-visible');
+    clearTimeout(avatarBubbleTimer);
+    avatarBubbleTimer = window.setTimeout(hideAvatarBubble, 2400);
+  }
   const themeBtn = root.querySelector('#w3dThemeBtn');
   const resetBtn = root.querySelector('#w3dResetBtn');
   let trajExit = null; // { to, updateHistory, elapsed, duration, startProgress, endProgress, swapped }
@@ -3982,6 +4065,7 @@ export async function mount3DMode({
   const tmpSpaceCol = new THREE.Color();
 
   function syncStageVisibility(zone) {
+    if (zone !== 'about' && avatarBubbleActive) hideAvatarBubble();
     const isTraj = zone === 'trajectory';
     tunnelGroup.visible = isTraj;
     floorMesh.visible = !isTraj;
@@ -4025,8 +4109,8 @@ export async function mount3DMode({
       toCam.copy(camera.position).sub(slabWorldPos).normalize();
       const facing = slabNormal.dot(toCam);
       const dirAlpha = gentlerBackFade
-        ? THREE.MathUtils.clamp(0.58 + Math.max(0, facing + 0.45) * 0.46, 0.56, 1)
-        : THREE.MathUtils.clamp(0.34 + Math.max(0, facing + 0.18) * 0.74, 0.34, 1);
+        ? THREE.MathUtils.clamp(0.68 + Math.max(0, facing + 0.45) * 0.36, 0.66, 1)
+        : THREE.MathUtils.clamp(0.38 + Math.max(0, facing + 0.18) * 0.72, 0.38, 1);
       const finalAlpha = dirAlpha * fadeMul;
       if (g.userData.fadeEntries) {
         g.userData.fadeEntries.forEach(entry => {
@@ -4035,7 +4119,7 @@ export async function mount3DMode({
         });
       }
       if (g.userData.colorMat) {
-        g.userData.colorMat.opacity = 0.98 * finalAlpha * g.userData.hoverBlend;
+        g.userData.colorMat.opacity = 1.0 * finalAlpha * g.userData.hoverBlend;
       }
       if (!isReduced && galleryGroup.visible && fadeMul > 0.05 && g.userData.plate && g.userData.plate.hasAnimatedGif()) {
         const colOp = g.userData.colorMat ? g.userData.colorMat.opacity : 0;
@@ -4569,7 +4653,8 @@ export async function mount3DMode({
       const isInspectedCard = Boolean(inspectorState && inspectorState.kind === d.kind && inspectorState.idx === d.index);
       const isFlippedStele = d.kind === 'trajectory' && d.part === 'stele' && Boolean(tunnelGates[d.index]?.flipped);
       const isActiveFrontCard = TABLE_ZONE_SET.has(d.kind) && currentZone === d.kind && d.index === (indexByKind[d.kind] || 0);
-      if (isInspectedCard || isFlippedStele || isActiveFrontCard) {
+      const isAboutPortrait = d.kind === 'about-portrait';
+      if (isInspectedCard || isFlippedStele || isActiveFrontCard || isAboutPortrait) {
         tooltipEl.classList.remove('is-visible');
       } else {
         let kickerText = d.kicker || 'Inspect';
@@ -4595,7 +4680,7 @@ export async function mount3DMode({
     }
     const d = hoveredObj.userData || {};
     if (d.kind === 'about-portrait') {
-      navigateZone('trajectory', { updateHistory: true });
+      showAvatarBubble();
     } else if (d.kind === 'skill') {
       toggleSkillFilter(d.skill);
     } else if (d.kind === 'trajectory') {
@@ -5277,6 +5362,15 @@ export async function mount3DMode({
         const headGoalYaw = THREE.MathUtils.clamp(ptrX * 0.16, -0.16, 0.16) + Math.sin(t * 0.55) * 0.025;
         const headGoalPitch = THREE.MathUtils.clamp(ptrY * 0.08, -0.08, 0.08) + Math.sin(t * 0.41) * 0.012;
         const ad = 1 - Math.exp(-5.0 * dt);
+        if (avatarShake > 0.004) {
+          avatarShake *= Math.exp(-5.8 * dt);
+          avatarShakePhase += dt * 42;
+        } else {
+          avatarShake = 0;
+        }
+        const shakeZ = avatarShake * Math.sin(avatarShakePhase) * 0.065;
+        const popScale = 1 + avatarShake * 0.045;
+        avatarReliefGroup.scale.setScalar(popScale);
         if (glbAvatarLoaded && avatarHeadBone && avatarHeadRestRot) {
           avatarHeadBone.rotation.y += (avatarHeadRestRot.y + headGoalYaw * 0.72 - avatarHeadBone.rotation.y) * ad;
           avatarHeadBone.rotation.x += (avatarHeadRestRot.x + headGoalPitch * 0.55 - avatarHeadBone.rotation.x) * ad;
@@ -5285,9 +5379,11 @@ export async function mount3DMode({
           }
           avatarPivot.rotation.y += (0 - avatarPivot.rotation.y) * ad;
           avatarPivot.rotation.x += (0 - avatarPivot.rotation.x) * ad;
+          avatarPivot.rotation.z = shakeZ;
         } else {
           avatarPivot.rotation.y += (headGoalYaw - avatarPivot.rotation.y) * ad;
           avatarPivot.rotation.x += (headGoalPitch - avatarPivot.rotation.x) * ad;
+          avatarPivot.rotation.z = shakeZ;
         }
         avatarPivot.position.y = Math.sin(t * 0.9) * 0.032;
         if (avatarBlinkTargets.length > 0) {
@@ -5311,6 +5407,7 @@ export async function mount3DMode({
           });
         }
       }
+      if (avatarBubbleActive) positionAvatarBubble();
     }
 
     if (tunnelGroup.visible) tunnelGates.forEach((g) => {
@@ -5339,12 +5436,14 @@ export async function mount3DMode({
       g.steleMetalMat.opacity = filterFade;
       g.steleMetalMat.depthWrite = writeDepth;
       const glassRestOp = isAlt ? 0.28 : 0.20;
-      const glassFlipOp = isAlt ? 0.72 : 0.58;
+      const glassFlipOp = isAlt ? 0.42 : 0.48;
       g.steleHousingMat.opacity = THREE.MathUtils.lerp(glassRestOp, glassFlipOp, eFlip) * filterFade;
-      g.steleEdgeMat.opacity = ((isAlt ? 0.42 : 0.38) + near * 0.28 + eFlip * 0.16) * filterFade;
-      const faceAlpha = (dist < 4.5 ? 0.96 : Math.max(0.32, 1 - (dist - 4.5) * 0.14)) * filterFade;
+      g.steleEdgeMat.opacity = ((isAlt ? 0.46 : 0.38) + near * 0.28 + eFlip * 0.16) * filterFade;
+      const faceAlpha = (dist < 4.5 ? 1.0 : Math.max(0.38, 1 - (dist - 4.5) * 0.12)) * filterFade;
       g.steleFaceMat.opacity = faceAlpha;
-      g.steleBackMat.opacity = (g.flipped ? 0.98 : faceAlpha);
+      g.steleFaceMat.depthWrite = writeDepth;
+      g.steleBackMat.opacity = g.flipped ? 1.0 : faceAlpha;
+      g.steleBackMat.depthWrite = g.flipped || writeDepth;
 
       const isHov = hoveredObj === g.marker || hoveredObj?.userData?.node?.id === g.node.id;
       const goalScale = isHov ? 1.24 : 1 + near * 0.18;
@@ -5728,6 +5827,7 @@ export async function mount3DMode({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('wheel', onWheel, { capture: true });
+      clearTimeout(avatarBubbleTimer);
       clearTimeout(tableScrollTimer);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);

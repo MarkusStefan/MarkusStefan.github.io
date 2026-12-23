@@ -487,7 +487,7 @@ html:not(.theme-retro) .git-lane-title {
 .git-graph-stage::before {
   content: "";
   grid-column: 1;
-  grid-row: 1 / 15;
+  grid-row: 1 / 16;
   background: transparent;
   border: 0;
   pointer-events: none;
@@ -495,7 +495,7 @@ html:not(.theme-retro) .git-lane-title {
 }
 .git-graph-svg {
   grid-column: 1;
-  grid-row: 1 / 15;
+  grid-row: 1 / 16;
   position: relative;
   z-index: 1;
   width: 100%;

@@ -30,16 +30,16 @@
   },
   {
     "title": "Machine Learning-Based Risk Screening for Cardiac Amyloidosis via Multi-Center Electronic Health Records",
-    "date": "2025-01-01",
+    "date": "2026",
     "thumbnail": "/assets/images/amylo-detect.jpg",
     "description": "Multicenter machine learning development and validation study for cardiac amyloidosis risk screening from electronic health records, with a deployed web tool for external batch predictions (PLOS Digital Health).",
     "link": "https://doi.org/10.1371/journal.pdig.0001637"
   },
   {
     "title": "Automatic Marker Extraction for Amyloidosis Quantification",
-    "date": "2024-08-01",
+    "date": "2025",
     "thumbnail": "/assets/images/2D-CT-SPECT.png",
-    "description": "Designed & implemented automated pipelines for feature extraction from 3D SPECT scans with the help of deep learning models.",
+    "description": "Designed & implemented automated pipelines for deep-learning marker extraction from 99mTc-DPD SPECT/CT scans in cardiac amyloidosis (EJNMMI).",
     "link": "https://doi.org/10.1007/s00259-025-07673-6"
   }
 ]

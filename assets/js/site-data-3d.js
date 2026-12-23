@@ -42,11 +42,12 @@ export const INSTITUTIONS = {
   tuwien: { name: 'TU Wien', logo: '/assets/images/logos/tuwien.svg', darkBg: false },
   bawag: { name: 'BAWAG Group', logo: '/assets/images/logos/bawag.svg', darkBg: false },
   meduni: { name: 'Medical University of Vienna', logo: '/assets/images/logos/meduni.svg', darkBg: false },
+  techip: { name: 'Tech+IP', logo: '/assets/images/logos/techip.svg', darkBg: false },
 };
 
 /**
- * 14 career & education commits matching index.html #about-timeline.
- * Ordered chronologically for the 3D tunnel: order 0 (oldest, n14) -> order 13 (newest, n1).
+ * 15 career & education commits matching index.html #about-timeline.
+ * Ordered chronologically for the 3D tunnel: order 0 (oldest, n14) -> order 14 (newest/upcoming, n0).
  */
 export const TRAJECTORY_NODES = [
   {
@@ -146,11 +147,11 @@ export const TRAJECTORY_NODES = [
     group: 'quest',
     year: '2023',
     institution: 'Uniforce Consulting',
-    roleTitle: 'Student Organization',
+    roleTitle: 'Member',
     logo: INSTITUTIONS.uniforce.logo,
     logoDarkBg: INSTITUTIONS.uniforce.darkBg,
     shortTitle: 'Uniforce',
-    title: 'Uniforce Consulting — Student Organization',
+    title: 'Uniforce Consulting — Member',
     date: 'Aug 2023 – Nov 2024',
     description: 'Member at student consulting club, leading recruiting phases and internal automation projects.',
   },
@@ -166,7 +167,7 @@ export const TRAJECTORY_NODES = [
     logoDarkBg: INSTITUTIONS.tuwien.darkBg,
     shortTitle: 'TU Wien Start',
     title: 'TU Wien — Enrolled in M.Sc. Data Science',
-    date: 'Oct 2023 – Dec 2026',
+    date: 'Oct 2023',
     description: 'Moved to Vienna to begin graduate studies after graduating in Klagenfurt.',
   },
   {
@@ -206,13 +207,13 @@ export const TRAJECTORY_NODES = [
     group: 'quest',
     year: '2024',
     institution: 'Medical University of Vienna',
-    roleTitle: 'Research Internship',
+    roleTitle: 'Research Intern',
     logo: INSTITUTIONS.meduni.logo,
     logoDarkBg: INSTITUTIONS.meduni.darkBg,
     shortTitle: 'MedUni Vienna',
-    title: 'Medical University of Vienna — Research Internship',
-    date: 'Feb 2024 – Dec 2025',
-    description: 'Medical imaging, ML-based feature extraction and disease prediction.',
+    title: 'Medical University of Vienna — Research Intern',
+    date: 'May 2024 – Nov 2025',
+    description: 'Medical imaging, ML-based feature extraction and disease prediction; built deep learning pipelines and an open-source PyPI package for SPECT/CT marker extraction, deployed a web tool for batch predictions, and co-authored two peer-reviewed journal papers.',
   },
   {
     id: 'n3',
@@ -259,6 +260,22 @@ export const TRAJECTORY_NODES = [
     date: 'Oct 2023 – Dec 2026',
     description: 'Graduated with a focus on machine learning, medical AI, and causal representation learning.',
   },
+  {
+    id: 'n0',
+    order: 14,
+    lane: 1,
+    group: 'work',
+    year: '2027',
+    institution: 'Tech+IP',
+    roleTitle: 'AI Researcher',
+    logo: INSTITUTIONS.techip.logo,
+    logoDarkBg: INSTITUTIONS.techip.darkBg,
+    shortTitle: 'Tech+IP',
+    title: 'Tech+IP — AI Researcher',
+    date: 'Mar 2027 – Onward',
+    description: 'Joining Tech+IP as an AI Researcher focusing on patent intelligence.',
+    href: 'https://techip.ai/',
+  },
 ];
 
 /**
@@ -286,6 +303,7 @@ export const TRAJECTORY_EDGES = [
   { from: 'n6', to: 'n4', group: 'work', kind: 'trunk' },
   { from: 'n4', to: 'n3', group: 'work', kind: 'trunk' },
   { from: 'n3', to: 'n2', group: 'work', kind: 'trunk' },
+  { from: 'n2', to: 'n0', group: 'work', kind: 'trunk' },
 
   // Uniforce Consulting side-quest (lane 3)
   { from: 'n8', to: 'n8', group: 'quest', kind: 'longloop', startOrder: 5.55, mergeOrder: 9.48, mergeIntoLane: 0 },
@@ -315,7 +333,7 @@ export const CV_DATA = {
       skills: ['Python', 'Airflow', 'SQL', 'PyTorch', 'Docker', 'Git'],
     },
     {
-      period: 'Feb 2024 — Dec 2025',
+      period: 'May 2024 — Nov 2025',
       role: 'Research Intern, Medical University of Vienna',
       detail: 'Medical imaging, ML-based feature extraction and disease prediction; built deep learning pipelines and an open-source PyPI package for SPECT/CT marker extraction, deployed a web tool for batch predictions, and co-authored two peer-reviewed journal papers.',
       skills: ['Python', 'PyTorch', 'Docker', 'Git'],
@@ -425,7 +443,7 @@ export async function loadManifestData() {
   }
 
   const [research, projects, blog] = await Promise.all([
-    fetchJson('/research/manifest.json?v=20261205a'),
+    fetchJson('/research/manifest.json?v=20261223o'),
     fetchJson('/projects/manifest.json'),
     fetchJson('/blog/manifest.json'),
   ]);

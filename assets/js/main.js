@@ -2,7 +2,11 @@
 (function(){
   const STYLE_KEY = 'site-style';
   const THEME_KEY = 'theme';
-  const MODE_3D_VER = '20261223i';
+  const THEME_OVERRIDE_KEY = 'theme-vienna-override';
+  const VIENNA_TZ = 'Europe/Vienna';
+  const VIENNA_LAT = 48.2082;
+  const VIENNA_LON = 16.3738;
+  const MODE_3D_VER = '20261223t';
   const RETRO_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=VT323&display=swap';
   const INITIAL_PAGE_PATH = window.location.pathname;
   const INITIAL_PAGE_TITLE = document.title;
@@ -109,11 +113,97 @@
       ensure3DCss();
     }
   })();
-  function resolveThemePolarity(mode) {
-    const saved = (localStorage.getItem(THEME_KEY) || '').toLowerCase();
-    if (saved === 'light' || saved === 'default') return 'light';
-    if (saved === 'dark' || saved === 'alt') return 'dark';
-    return mode === '3d' ? 'dark' : 'light';
+  function getViennaDateParts(date) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: VIENNA_TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      });
+      const out = {};
+      for (const p of fmt.formatToParts(date)) {
+        if (p.type === 'year' || p.type === 'month' || p.type === 'day') {
+          out[p.type] = Number(p.value);
+        }
+      }
+      if (out.year && out.month && out.day) {
+        return { y: out.year, m: out.month, d: out.day };
+      }
+    } catch {}
+    return { y: date.getUTCFullYear(), m: date.getUTCMonth() + 1, d: date.getUTCDate() };
+  }
+
+  function getViennaSunTimesMs(y, m, d) {
+    const DEG = Math.PI / 180;
+    const jdNoon = Date.UTC(y, m - 1, d, 12, 0, 0) / 86400000 + 2440587.5;
+    const n = Math.ceil(jdNoon - 2451545.0 - 0.0008);
+    const jStar = n - VIENNA_LON / 360;
+    const M = ((357.5291 + 0.98560028 * jStar) % 360 + 360) % 360;
+    const mRad = M * DEG;
+    const C = 1.9148 * Math.sin(mRad) + 0.0200 * Math.sin(2 * mRad) + 0.0003 * Math.sin(3 * mRad);
+    const lam = ((M + C + 180 + 102.9372) % 360 + 360) % 360;
+    const lamRad = lam * DEG;
+    const jTransit = 2451545.0 + jStar + 0.0053 * Math.sin(mRad) - 0.0069 * Math.sin(2 * lamRad);
+    const sinDec = Math.sin(lamRad) * Math.sin(23.4397 * DEG);
+    const cosDec = Math.cos(Math.asin(sinDec));
+    const latRad = VIENNA_LAT * DEG;
+    const cosW = Math.max(-1, Math.min(1, (Math.sin(-0.833 * DEG) - Math.sin(latRad) * sinDec) / (Math.cos(latRad) * cosDec)));
+    const wDeg = Math.acos(cosW) / DEG;
+    return {
+      sunriseMs: (jTransit - wDeg / 360 - 2440587.5) * 86400000,
+      sunsetMs: (jTransit + wDeg / 360 - 2440587.5) * 86400000,
+    };
+  }
+
+  function getViennaSolarState(nowMs = Date.now()) {
+    const now = new Date(nowMs);
+    const { y, m, d } = getViennaDateParts(now);
+    const { sunriseMs, sunsetMs } = getViennaSunTimesMs(y, m, d);
+    if (nowMs < sunriseMs) {
+      return { isDaylight: false, polarity: 'dark', sunriseMs, sunsetMs, nextBoundaryMs: sunriseMs };
+    }
+    if (nowMs < sunsetMs) {
+      return { isDaylight: true, polarity: 'light', sunriseMs, sunsetMs, nextBoundaryMs: sunsetMs };
+    }
+    const nextDate = new Date(Date.UTC(y, m - 1, d + 1, 12, 0, 0));
+    const tomorrowRise = getViennaSunTimesMs(
+      nextDate.getUTCFullYear(),
+      nextDate.getUTCMonth() + 1,
+      nextDate.getUTCDate()
+    ).sunriseMs;
+    return { isDaylight: false, polarity: 'dark', sunriseMs, sunsetMs, nextBoundaryMs: tomorrowRise };
+  }
+
+  function readThemeOverride(nowMs = Date.now()) {
+    try {
+      const raw = localStorage.getItem(THEME_OVERRIDE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || (parsed.polarity !== 'light' && parsed.polarity !== 'dark')) return null;
+      if (typeof parsed.until !== 'number' || nowMs >= parsed.until) {
+        localStorage.removeItem(THEME_OVERRIDE_KEY);
+        return null;
+      }
+      return parsed.polarity;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveThemeOverride(polarity, nowMs = Date.now()) {
+    try {
+      const { nextBoundaryMs } = getViennaSolarState(nowMs);
+      localStorage.setItem(THEME_OVERRIDE_KEY, JSON.stringify({ polarity, until: nextBoundaryMs }));
+      localStorage.removeItem(THEME_KEY);
+    } catch {}
+  }
+
+  function resolveThemePolarity(mode, nowMs = Date.now()) {
+    void mode;
+    const override = readThemeOverride(nowMs);
+    if (override) return override;
+    return getViennaSolarState(nowMs).polarity;
   }
 
   function applyThemePolarity(polarity, mode) {
@@ -126,6 +216,31 @@
 
   let currentThemePolarity = resolveThemePolarity(currentSiteStyle);
   applyThemePolarity(currentThemePolarity, currentSiteStyle);
+
+  let solarTimerId = 0;
+  function syncSolarTheme() {
+    const nowMs = Date.now();
+    const nextPolarity = resolveThemePolarity(currentSiteStyle, nowMs);
+    if (nextPolarity !== currentThemePolarity) {
+      currentThemePolarity = nextPolarity;
+      const isAlt = applyThemePolarity(currentThemePolarity, currentSiteStyle);
+      if (currentSiteStyle === '3d' && mode3dMod && mode3dMod.set3DTheme) {
+        mode3dMod.set3DTheme(isAlt);
+      }
+    }
+    scheduleSolarThemeSync(nowMs);
+  }
+
+  function scheduleSolarThemeSync(nowMs = Date.now()) {
+    clearTimeout(solarTimerId);
+    const { nextBoundaryMs } = getViennaSolarState(nowMs);
+    const waitMs = Math.max(1000, Math.min(nextBoundaryMs - nowMs + 1000, 3600000));
+    solarTimerId = window.setTimeout(syncSolarTheme, waitMs);
+  }
+  scheduleSolarThemeSync();
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncSolarTheme();
+  });
 
   function ensure3DCss() {
     if (document.getElementById('mode3dStylesheet')) return Promise.resolve();
@@ -167,9 +282,10 @@
         },
         onToggleTheme: () => {
           currentThemePolarity = currentThemePolarity === 'dark' ? 'light' : 'dark';
-          localStorage.setItem(THEME_KEY, currentThemePolarity);
+          saveThemeOverride(currentThemePolarity);
           const isAlt = applyThemePolarity(currentThemePolarity, currentSiteStyle);
           if (mode3dMod && mode3dMod.set3DTheme) mode3dMod.set3DTheme(isAlt);
+          scheduleSolarThemeSync();
         },
       });
     })();
@@ -462,11 +578,12 @@
     themeBtn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('theme-alt')));
     themeBtn.addEventListener('click', () => {
       currentThemePolarity = currentThemePolarity === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, currentThemePolarity);
+      saveThemeOverride(currentThemePolarity);
       const isAlt = applyThemePolarity(currentThemePolarity, currentSiteStyle);
       if (currentSiteStyle === '3d' && mode3dMod && mode3dMod.set3DTheme) {
         mode3dMod.set3DTheme(isAlt);
       }
+      scheduleSolarThemeSync();
     });
   }
 
@@ -1134,11 +1251,12 @@
       drawRail(routeBranch(n.n10.x, n.n10.y, laneX[0], yTutorMerge), 'work', 'work');
       drawMergeDot(laneX[0], yTutorMerge, 'work', 'work');
 
-      // 5b. Continuous BAWAG work trunk (Blue, Rail 1): forks right from edu at n7 -> n6 -> n4 -> n3 -> n2
-      const workTopY = snap(Math.max(16, n.n2.y - 20));
+      // 5b. Continuous work trunk (Blue, Rail 1): forks right from edu at n7 -> n6 -> n4 -> n3 -> n2 -> n0 (Tech+IP)
+      const workTopNode = n.n0 || n.n2;
+      const workTopY = snap(Math.max(16, workTopNode.y - 20));
       drawRail(routeBranch(n.n7.x, n.n7.y, n.n6.x, n.n6.y), 'work', 'work');
-      drawRail(`M ${n.n6.x.toFixed(1)} ${n.n6.y.toFixed(1)} L ${n.n2.x.toFixed(1)} ${workTopY.toFixed(1)}`, 'work', 'work');
-      drawArrow(n.n2.x, workTopY, 'work', 'work');
+      drawRail(`M ${n.n6.x.toFixed(1)} ${n.n6.y.toFixed(1)} L ${workTopNode.x.toFixed(1)} ${workTopY.toFixed(1)}`, 'work', 'work');
+      drawArrow(workTopNode.x, workTopY, 'work', 'work');
 
       // 6. Uniforce Consulting (Purple quest, Rail 3): forks right from edu at Aug 2023 (above n9) -> n8 -> straight up Rail 3 -> merges left into edu above n4 (Nov 2024)
       const yUniStart = snap(n.n8.y + Math.min(24, Math.max(12, (n.n9.y - n.n8.y) * 0.42)));
@@ -1147,7 +1265,7 @@
       drawRail(`M ${n.n8.x.toFixed(1)} ${n.n8.y.toFixed(1)} L ${laneX[3].toFixed(1)} ${n.n4.y.toFixed(1)} ${stripMove(routeBranch(laneX[3], n.n4.y, laneX[0], yUniMerge))}`, 'quest', 'quest');
       drawMergeDot(laneX[0], yUniMerge, 'quest', 'quest');
 
-      // 7. MedUni Vienna Research Internship (Purple quest, Rail 4): forks right from edu in Feb 2024 -> up Rail 4 through n5 -> merges left into edu above n3 (Dec 2025)
+      // 7. MedUni Vienna Research Internship (Purple quest, Rail 4): forks right from edu in May 2024 -> up Rail 4 through n5 -> merges left into edu above n3 (Nov 2025)
       const yMedStart = snap(n.n6.y - Math.min(20, Math.max(10, (n.n6.y - n.n4.y) * 0.25)));
       const yMedLand = snap(n.n4.y + Math.min(18, Math.max(10, (n.n6.y - n.n4.y) * 0.22)));
       const yMedMerge = snap(n.n3.y - Math.min(24, Math.max(12, (n.n3.y - n.n2.y) * 0.46)));
