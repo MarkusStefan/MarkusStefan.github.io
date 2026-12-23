@@ -2,6 +2,66 @@
 (function(){
   const STYLE_KEY = 'site-style';
   const THEME_KEY = 'theme';
+  const MODE_3D_VER = '20261223h';
+  const RETRO_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=VT323&display=swap';
+  const INITIAL_PAGE_PATH = window.location.pathname;
+  const INITIAL_PAGE_TITLE = document.title;
+
+  function ensureRetroFonts() {
+    if (document.getElementById('retroFontsStylesheet')) return;
+    const link = document.createElement('link');
+    link.id = 'retroFontsStylesheet';
+    link.rel = 'stylesheet';
+    link.href = RETRO_FONTS_HREF;
+    document.head.appendChild(link);
+  }
+  const ZONE_TITLE_BY_ID = {
+    about: "About Me — Markus' Website",
+    trajectory: "Trajectory — Markus' Website",
+    research: "Research — Markus' Website",
+    projects: "Projects — Markus' Website",
+    blog: "Blog — Markus' Website",
+    cv: "CV — Markus' Website",
+  };
+  let mode3dMod = null;
+  let mode3dLoading = null;
+  let currentSiteStyle = 'modern';
+
+  const HUB_ZONE_BY_PATH = {
+    '/': 'about',
+    '/index.html': 'about',
+    '/3d': 'about',
+    '/3d/': 'about',
+    '/3d/index.html': 'about',
+    '/research': 'research',
+    '/research/': 'research',
+    '/research/index.html': 'research',
+    '/projects': 'projects',
+    '/projects/': 'projects',
+    '/projects/index.html': 'projects',
+    '/blog': 'blog',
+    '/blog/': 'blog',
+    '/blog/index.html': 'blog',
+    '/cv': 'cv',
+    '/cv/': 'cv',
+    '/cv/index.html': 'cv',
+  };
+
+  function getHubZoneForPath(pathname) {
+    const clean = (pathname || '/').replace(/\/+$/, '/') || '/';
+    if (Object.prototype.hasOwnProperty.call(HUB_ZONE_BY_PATH, pathname)) {
+      return HUB_ZONE_BY_PATH[pathname];
+    }
+    if (Object.prototype.hasOwnProperty.call(HUB_ZONE_BY_PATH, clean)) {
+      return HUB_ZONE_BY_PATH[clean];
+    }
+    return null;
+  }
+
+  function isHubPath(pathname) {
+    return getHubZoneForPath(pathname) !== null;
+  }
+
   const ROUTE_ALIASES = {
     about: '/',
     home: '/',
@@ -25,11 +85,105 @@
     documentation: '/docs/'
   };
 
-  if (localStorage.getItem(STYLE_KEY) === 'retro') {
-    document.documentElement.classList.add('theme-retro');
+  // Resolve initial mode: ?mode= param > page defaultStyle > saved localStorage
+  (function resolveInitialStyle() {
+    const params = new URLSearchParams(window.location.search);
+    const paramMode = (params.get('mode') || '').toLowerCase();
+    const defaultStyle = (document.documentElement.dataset.defaultStyle || '').toLowerCase();
+    const saved = (localStorage.getItem(STYLE_KEY) || '').toLowerCase();
+    let mode = 'modern';
+    if (paramMode === '3d' || paramMode === 'retro' || paramMode === 'modern') {
+      mode = paramMode;
+      localStorage.setItem(STYLE_KEY, mode);
+    } else if (defaultStyle === '3d') {
+      mode = '3d';
+    } else if (saved === 'retro' || saved === '3d' || saved === 'modern') {
+      mode = saved;
+    }
+    currentSiteStyle = mode;
+    if (mode === 'retro') {
+      document.documentElement.classList.add('theme-retro');
+      ensureRetroFonts();
+    } else if (mode === '3d') {
+      document.documentElement.classList.add('theme-3d');
+      ensure3DCss();
+    }
+  })();
+  function resolveThemePolarity(mode) {
+    const saved = (localStorage.getItem(THEME_KEY) || '').toLowerCase();
+    if (saved === 'light' || saved === 'default') return 'light';
+    if (saved === 'dark' || saved === 'alt') return 'dark';
+    return mode === '3d' ? 'dark' : 'light';
   }
-  if (localStorage.getItem(THEME_KEY) === 'alt') {
-    document.documentElement.classList.add('theme-alt');
+
+  function applyThemePolarity(polarity, mode) {
+    const isAlt = mode === '3d' ? polarity === 'light' : polarity === 'dark';
+    document.documentElement.classList.toggle('theme-alt', isAlt);
+    const tBtn = document.getElementById('themeToggle');
+    if (tBtn) tBtn.setAttribute('aria-pressed', String(isAlt));
+    return isAlt;
+  }
+
+  let currentThemePolarity = resolveThemePolarity(currentSiteStyle);
+  applyThemePolarity(currentThemePolarity, currentSiteStyle);
+
+  function ensure3DCss() {
+    if (document.getElementById('mode3dStylesheet')) return Promise.resolve();
+    return new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.id = 'mode3dStylesheet';
+      link.rel = 'stylesheet';
+      link.href = `/assets/css/mode-3d.css?v=${MODE_3D_VER}`;
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      document.head.appendChild(link);
+    });
+  }
+
+  async function activate3DMode() {
+    if (mode3dLoading) return mode3dLoading;
+    mode3dLoading = (async () => {
+      await ensure3DCss();
+      if (currentSiteStyle !== '3d') return;
+      if (!mode3dMod) {
+        mode3dMod = await import(`/assets/js/mode-3d.js?v=${MODE_3D_VER}`);
+      }
+      if (currentSiteStyle !== '3d') return;
+      const hub = isHubPath(window.location.pathname);
+      const hashZone = window.location.hash === '#about-timeline' ? 'trajectory' : null;
+      const initialZone = hashZone || getHubZoneForPath(window.location.pathname) || 'about';
+      await mode3dMod.mount3DMode({
+        isHubPage: hub,
+        initialZone,
+        onNavigateRoute: (route, zone, pageTitle) => {
+          if (!route) return;
+          const nextTitle = pageTitle || (zone && ZONE_TITLE_BY_ID[zone]) || '';
+          if (nextTitle) document.title = nextTitle;
+          try {
+            if (window.location.pathname + window.location.hash !== route) {
+              window.history.pushState({ w3d: true }, '', route);
+            }
+          } catch {}
+        },
+        onToggleTheme: () => {
+          currentThemePolarity = currentThemePolarity === 'dark' ? 'light' : 'dark';
+          localStorage.setItem(THEME_KEY, currentThemePolarity);
+          const isAlt = applyThemePolarity(currentThemePolarity, currentSiteStyle);
+          if (mode3dMod && mode3dMod.set3DTheme) mode3dMod.set3DTheme(isAlt);
+        },
+      });
+    })();
+    try {
+      await mode3dLoading;
+    } catch (err) {
+      console.error('[3D mode] Failed to load:', err);
+      currentSiteStyle = 'modern';
+      document.documentElement.classList.remove('theme-3d', 'theme-3d-hub', 'theme-3d-reading');
+      localStorage.setItem(STYLE_KEY, 'modern');
+      updateAllStyleControls();
+    } finally {
+      mode3dLoading = null;
+    }
   }
 
   function resolveLocationTarget(rawInput) {
@@ -45,19 +199,32 @@
     return path;
   }
 
-  function updateStyleButtons(buttons) {
-    const isRetro = document.documentElement.classList.contains('theme-retro');
-    buttons.forEach(btn => {
-      btn.textContent = isRetro ? 'modern' : 'retro';
-      btn.setAttribute('aria-pressed', String(isRetro));
-      btn.title = isRetro ? 'Switch to modern design' : 'Switch to nostalgic old-school HTML style';
+  function updateAllStyleControls() {
+    const mode = currentSiteStyle;
+    document.querySelectorAll('.style-mode-btn[data-style-mode]').forEach(btn => {
+      const active = btn.dataset.styleMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
     });
   }
 
-  function setRetroMode(isRetro, buttons) {
-    document.documentElement.classList.toggle('theme-retro', isRetro);
-    localStorage.setItem(STYLE_KEY, isRetro ? 'retro' : 'modern');
-    if (!isRetro) {
+  function updateStyleButtons() {
+    updateAllStyleControls();
+  }
+
+  function setSiteStyle(mode) {
+    const next = (mode === 'retro' || mode === '3d') ? mode : 'modern';
+    const prev = currentSiteStyle;
+    currentSiteStyle = next;
+    localStorage.setItem(STYLE_KEY, next);
+
+    document.documentElement.classList.toggle('theme-retro', next === 'retro');
+    document.documentElement.classList.toggle('theme-3d', next === '3d');
+    if (next === 'retro') ensureRetroFonts();
+    currentThemePolarity = resolveThemePolarity(next);
+    const isAlt = applyThemePolarity(currentThemePolarity, next);
+
+    if (next !== 'retro') {
       document.querySelectorAll('.retro-minimized, .retro-maximized').forEach(el => {
         el.classList.remove('retro-minimized', 'retro-maximized');
       });
@@ -65,7 +232,32 @@
         btn.setAttribute('aria-pressed', 'false');
       });
     }
-    updateStyleButtons(buttons);
+
+    if (next === '3d') {
+      activate3DMode().then(() => {
+        if (currentSiteStyle === '3d' && mode3dMod && mode3dMod.set3DTheme) {
+          mode3dMod.set3DTheme(isAlt);
+        }
+      });
+    } else if (prev === '3d' || document.getElementById('world3d-root') || document.getElementById('world3d-ambient-canvas')) {
+      if (document.documentElement.dataset.defaultStyle === '3d' && /^\/3d(\/index\.html|\/)?$/i.test(window.location.pathname)) {
+        window.location.assign('/');
+        return;
+      }
+      if (window.location.pathname !== INITIAL_PAGE_PATH) {
+        window.location.reload();
+        return;
+      }
+      if (mode3dMod && mode3dMod.unmount3DMode) mode3dMod.unmount3DMode();
+      if (INITIAL_PAGE_TITLE) document.title = INITIAL_PAGE_TITLE;
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    updateAllStyleControls();
+  }
+
+  function setRetroMode(isRetro) {
+    setSiteStyle(isRetro ? 'retro' : 'modern');
   }
 
   function injectRetroChrome(onCloseRetro) {
@@ -160,45 +352,76 @@
     }
   }
 
+  function buildStyleSwitcherElement() {
+    const wrap = document.createElement('div');
+    wrap.className = 'style-switcher';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Site display mode');
+    wrap.innerHTML = `
+      <button type="button" class="style-mode-btn" data-style-mode="modern" aria-pressed="false" title="Modern editorial style">modern</button>
+      <button type="button" class="style-mode-btn" data-style-mode="retro" aria-pressed="false" title="Nostalgic Web 1.0 / Win95 style">retro</button>
+      <button type="button" class="style-mode-btn" data-style-mode="3d" aria-pressed="false" title="Interactive 3D Observatory (WebGL)">3D</button>
+    `;
+    return wrap;
+  }
+
   function initStyleToggle() {
-    let styleBtn = document.getElementById('styleToggle');
-    if (!styleBtn) {
-      const header = document.querySelector('.site-header');
-      if (header) {
-        styleBtn = document.createElement('button');
-        styleBtn.className = 'style-toggle';
-        styleBtn.id = 'styleToggle';
-        styleBtn.type = 'button';
+    const header = document.querySelector('.site-header');
+    let switcher = header ? header.querySelector('.style-switcher') : null;
+    const legacyBtn = document.getElementById('styleToggle');
+
+    if (!switcher) {
+      switcher = buildStyleSwitcherElement();
+      if (legacyBtn && legacyBtn.parentNode) {
+        legacyBtn.parentNode.replaceChild(switcher, legacyBtn);
+      } else if (header) {
         const socials = header.querySelector('.socials');
         if (socials) {
-          socials.prepend(styleBtn);
+          socials.prepend(switcher);
         } else {
-          header.appendChild(styleBtn);
+          header.appendChild(switcher);
         }
       }
     }
 
-    const buttons = [];
-    if (styleBtn) buttons.push(styleBtn);
-    const footerBtn = document.getElementById('styleToggleFooter');
-    if (footerBtn) buttons.push(footerBtn);
-    document.querySelectorAll('.style-toggle').forEach(btn => {
-      if (!buttons.includes(btn)) buttons.push(btn);
-    });
-
-    injectRetroChrome(() => setRetroMode(false, buttons));
-
-    if (buttons.length === 0) return;
-
-    updateStyleButtons(buttons);
-    buttons.forEach(btn => {
+    document.querySelectorAll('.style-mode-btn[data-style-mode]').forEach(btn => {
       if (btn.dataset.styleBound === '1') return;
       btn.dataset.styleBound = '1';
       btn.addEventListener('click', () => {
-        const isRetro = !document.documentElement.classList.contains('theme-retro');
-        setRetroMode(isRetro, buttons);
+        setSiteStyle(btn.dataset.styleMode);
       });
     });
+
+    injectRetroChrome(() => setRetroMode(false));
+    updateAllStyleControls();
+
+    // Intercept header nav links in 3D hub mode for smooth camera flight
+    document.querySelectorAll('.site-nav a, .logo').forEach(link => {
+      if (link.dataset.w3dBound === '1') return;
+      link.dataset.w3dBound = '1';
+      link.addEventListener('click', (e) => {
+        if (currentSiteStyle !== '3d' || !mode3dMod || !isHubPath(window.location.pathname)) return;
+        const href = link.getAttribute('href') || '';
+        const targetZone = getHubZoneForPath(href);
+        if (!targetZone) return;
+        e.preventDefault();
+        mode3dMod.navigate3DZone(targetZone, { updateHistory: true });
+      });
+    });
+
+    window.addEventListener('popstate', () => {
+      if (currentSiteStyle !== '3d' || !mode3dMod || !isHubPath(window.location.pathname)) return;
+      const hashZone = window.location.hash === '#about-timeline' ? 'trajectory' : null;
+      const z = hashZone || getHubZoneForPath(window.location.pathname);
+      if (z) {
+        mode3dMod.navigate3DZone(z, { updateHistory: false });
+        if (ZONE_TITLE_BY_ID[z]) document.title = ZONE_TITLE_BY_ID[z];
+      }
+    });
+
+    if (currentSiteStyle === '3d') {
+      activate3DMode();
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -233,20 +456,24 @@
     });
   });
 
-  // Theme toggle (alt paper tone / CRT dark in retro)
+  // Theme toggle (alt paper tone / CRT dark in retro / Alabaster in 3D)
   const themeBtn = document.getElementById('themeToggle');
   if (themeBtn) {
     themeBtn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('theme-alt')));
     themeBtn.addEventListener('click', () => {
-      const isAlt = document.documentElement.classList.toggle('theme-alt');
-      localStorage.setItem('theme', isAlt ? 'alt' : 'default');
-      themeBtn.setAttribute('aria-pressed', String(isAlt));
+      currentThemePolarity = currentThemePolarity === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, currentThemePolarity);
+      const isAlt = applyThemePolarity(currentThemePolarity, currentSiteStyle);
+      if (currentSiteStyle === '3d' && mode3dMod && mode3dMod.set3DTheme) {
+        mode3dMod.set3DTheme(isAlt);
+      }
     });
   }
 
   // Keyboard shortcuts: t top, ? help, c copy email
   const kbd = document.getElementById('kbdHelp');
   document.addEventListener('keydown', (e) => {
+    if (currentSiteStyle === '3d' && isHubPath(window.location.pathname)) return;
     const t = e.target;
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
     if (e.key === 't') { location.hash = '#top'; }

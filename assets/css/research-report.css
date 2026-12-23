@@ -16,9 +16,7 @@
 .report figcaption { margin-top: 14px; font-size: 14px; color: var(--muted); line-height: 1.65; max-width: 880px; }
 .report .callout { border-left: 3px solid var(--fg); padding: 16px 24px; background: var(--accent-soft); margin: 28px 0; }
 .report .callout p { margin: 0; }
-.report .math-display { padding: 20px; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; margin: 24px 0; }
-.report math { font-family: "Cambria Math", "STIX Two Math", math; }
-.report .math-display math { font-size: 21px; }
+.report .math-display { padding: 20px; border: 1px solid var(--border); border-radius: 8px; margin: 24px 0; font-size: 18px; }
 .report .opening-media { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 20px; align-items: start; margin: 32px 0 0; }
 .report .opening-media figure { margin: 0; }
 .report .opening-media figure:first-child { grid-row: span 2; }

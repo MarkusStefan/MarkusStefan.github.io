@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node assets/scripts/build-content.js",
+    "build:site": "node assets/scripts/build-dist.js",
     "watch": "node assets/scripts/build-content.js --watch",
     "serve": "npx http-server -p 5173 -c-1 ."
   },
