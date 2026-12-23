@@ -69,18 +69,19 @@ const ZONE_MAP = {
 
 const PALETTES = {
   dark: {
+    isLight: false,
     bg: 0x111214,
     fog: 0x111214,
     floor: 0x141619,
     walkway: 0x1b1e22,
     gridLine: 'rgba(200, 206, 214, 0.055)',
     gridMajor: 'rgba(200, 206, 214, 0.12)',
-    ringColor: 0x343942,
-    ribColor: 0x2b2f36,
-    metal: 0x9ea5af,
+    ringColor: 0x3b414c,
+    ribColor: 0x2f343e,
+    metal: 0xa2a9b4,
     plinth: 0x1c1f24,
-    frame: 0x22252b,
-    frameTrim: 0xc8ced6,
+    frame: 0x9aaec6,
+    frameTrim: 0xdce3ee,
     coreColor: 0xd8dde3,
     coreEmissive: 0x1a1d21,
     wireColor: 0x8c95a3,
@@ -105,56 +106,63 @@ const PALETTES = {
       branch: '#b9934c',
       quest: '#8b78b3',
     },
-    cardBgTop: '#1b1e24',
-    cardBgBot: '#131519',
-    cardBorder: 'rgba(255, 255, 255, 0.2)',
+    cardBgTop: 'rgba(28, 32, 40, 0.72)',
+    cardBgBot: 'rgba(15, 18, 24, 0.56)',
+    cardBackTop: 'rgba(34, 39, 49, 0.54)',
+    cardBackBot: 'rgba(16, 19, 25, 0.40)',
+    cardGlassSheen: 'rgba(255, 255, 255, 0.10)',
+    cardBorder: 'rgba(255, 255, 255, 0.24)',
     cardFg: '#f0f1f3',
     cardMuted: '#a6abb4',
     cardAccent: '#c8ced6',
   },
   light: {
-    bg: 0xe6e7ea,
-    fog: 0xe6e7ea,
-    floor: 0xd8dae0,
-    walkway: 0xf6f7f8,
-    gridLine: 'rgba(17, 19, 24, 0.06)',
-    gridMajor: 'rgba(17, 19, 24, 0.14)',
-    ringColor: 0x6b7280,
-    ribColor: 0x5c6472,
-    metal: 0x323842,
-    plinth: 0xc6cad2,
-    frame: 0x22262e,
-    frameTrim: 0x1b1f26,
-    coreColor: 0x22262e,
+    isLight: true,
+    bg: 0xf0ede6,
+    fog: 0xf0ede6,
+    floor: 0xe5e0d6,
+    walkway: 0xf8f6f1,
+    gridLine: 'rgba(24, 22, 18, 0.05)',
+    gridMajor: 'rgba(24, 22, 18, 0.10)',
+    ringColor: 0xb2b7c0,
+    ribColor: 0x9aa2ae,
+    metal: 0x8f97a3,
+    plinth: 0xdad4c9,
+    frame: 0xffffff,
+    frameTrim: 0x8d96a4,
+    coreColor: 0x5d6572,
     coreEmissive: 0x000000,
-    wireColor: 0x374151,
-    particleColor: 0x4b5563,
-    ambientColor: 0xffffff,
-    ambientInt: 0.62,
-    keyColor: 0xffffff,
-    keyInt: 1.65,
-    rimColor: 0xdbe0e8,
-    rimInt: 0.48,
-    fillColor: 0xe5e7eb,
-    fillInt: 0.28,
+    wireColor: 0x8b929d,
+    particleColor: 0x8b929d,
+    ambientColor: 0xfaf7f2,
+    ambientInt: 0.78,
+    keyColor: 0xfff9ee,
+    keyInt: 1.85,
+    rimColor: 0xe4ecf5,
+    rimInt: 0.74,
+    fillColor: 0xedeae3,
+    fillInt: 0.42,
     lanes: {
-      education: 0x17694b,
-      work: 0x1d4d88,
-      branch: 0x94610c,
-      quest: 0x5b3588,
+      education: 0x1b6f50,
+      work: 0x245590,
+      branch: 0x9a6510,
+      quest: 0x623d90,
     },
     laneHex: {
-      education: '#17694b',
-      work: '#1d4d88',
-      branch: '#94610c',
-      quest: '#5b3588',
+      education: '#1b6f50',
+      work: '#245590',
+      branch: '#9a6510',
+      quest: '#623d90',
     },
-    cardBgTop: '#ffffff',
-    cardBgBot: '#f3f4f6',
-    cardBorder: 'rgba(17, 19, 24, 0.22)',
-    cardFg: '#111318',
-    cardMuted: '#383e48',
-    cardAccent: '#1c3d6e',
+    cardBgTop: 'rgba(253, 252, 249, 0.76)',
+    cardBgBot: 'rgba(238, 235, 229, 0.58)',
+    cardBackTop: 'rgba(250, 248, 244, 0.58)',
+    cardBackBot: 'rgba(232, 228, 220, 0.44)',
+    cardGlassSheen: 'rgba(255, 255, 255, 0.54)',
+    cardBorder: 'rgba(255, 255, 255, 0.78)',
+    cardFg: '#161920',
+    cardMuted: '#474f5c',
+    cardAccent: '#234572',
   },
 };
 
@@ -255,14 +263,14 @@ function drawCoverImage(c2d, img, x, y, w, h, alignTop = false) {
 function createStudioEnvironment(renderer, isAlt) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(isAlt ? 0xcfd5de : 0x0a0f18);
+  envScene.background = new THREE.Color(isAlt ? 0xe5e0d7 : 0x0a0f18);
 
   const panelGeo = new THREE.PlaneGeometry(1, 1);
   const panels = [
-    { pos: [0, 9, 2], rot: [Math.PI / 2, 0, 0], scale: [18, 12, 1], color: isAlt ? 0xffffff : 0xf2f0eb, int: isAlt ? 1.35 : 1.55 },
-    { pos: [-10, 4, 4], rot: [0, Math.PI / 2.2, 0], scale: [10, 8, 1], color: isAlt ? 0xe6eaf0 : 0xcbd5e1, int: isAlt ? 0.92 : 1.05 },
-    { pos: [10, 4, -2], rot: [0, -Math.PI / 2.2, 0], scale: [10, 8, 1], color: isAlt ? 0xe2e6ec : 0xd6d3cd, int: isAlt ? 0.85 : 0.88 },
-    { pos: [0, 2, -10], rot: [0, 0, 0], scale: [16, 6, 1], color: isAlt ? 0xd2d7df : 0x64748b, int: isAlt ? 0.62 : 0.65 },
+    { pos: [0, 9, 2], rot: [Math.PI / 2, 0, 0], scale: [18, 12, 1], color: isAlt ? 0xfffaf2 : 0xf2f0eb, int: isAlt ? 1.42 : 1.55 },
+    { pos: [-10, 4, 4], rot: [0, Math.PI / 2.2, 0], scale: [10, 8, 1], color: isAlt ? 0xe8eef6 : 0xcbd5e1, int: isAlt ? 1.02 : 1.05 },
+    { pos: [10, 4, -2], rot: [0, -Math.PI / 2.2, 0], scale: [10, 8, 1], color: isAlt ? 0xf3eee6 : 0xd6d3cd, int: isAlt ? 0.94 : 0.88 },
+    { pos: [0, 2, -10], rot: [0, 0, 0], scale: [16, 6, 1], color: isAlt ? 0xd9dde4 : 0x64748b, int: isAlt ? 0.70 : 0.65 },
   ];
   const mats = [];
   for (const p of panels) {
@@ -362,11 +370,23 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
     const h = canvas.height;
     const laneCol = pal.laneHex[node.group] || pal.cardAccent;
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 24);
+    ctx.clip();
 
+    // Translucent frosted glass wash (text & logo stay opaque/crisp over the glass surface)
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, pal.cardBgTop);
     bg.addColorStop(1, pal.cardBgBot);
     ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Diagonal architectural glass specular reflection
+    const sheen = ctx.createLinearGradient(0, 0, w * 0.85, h * 0.72);
+    sheen.addColorStop(0.0, pal.cardGlassSheen);
+    sheen.addColorStop(0.38, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle colored top-left studio tint
@@ -376,13 +396,16 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = pal.cardBorder;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
-
     // Subtle branch accent hairline along top edge
     ctx.fillStyle = laneCol;
-    ctx.fillRect(0, 0, w, 6);
+    ctx.globalAlpha = 0.82;
+    ctx.fillRect(0, 0, w, 5);
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = pal.cardBorder;
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 3, 3, w - 6, h - 6, 23);
+    ctx.stroke();
 
     const pad = 42;
 
@@ -454,6 +477,7 @@ function createTunnelMilestoneTexture({ node, index, total, getPal }) {
     const hw = ctx.measureText(hintStr).width;
     ctx.fillText(hintStr, w - pad - hw, h - 24);
     ctx.globalAlpha = 1;
+    ctx.restore();
 
     tex.needsUpdate = true;
   }
@@ -502,11 +526,20 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     const h = canvas.height;
     const laneCol = pal.laneHex[node.group] || pal.cardAccent;
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 28);
+    ctx.clip();
 
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, pal.cardBgTop);
     bg.addColorStop(1, pal.cardBgBot);
     ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const sheen = ctx.createLinearGradient(0, 0, w * 0.85, h * 0.75);
+    sheen.addColorStop(0.0, pal.cardGlassSheen);
+    sheen.addColorStop(0.4, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, h);
 
     const glow = ctx.createRadialGradient(w - 140, 80, 10, w - 140, 80, w * 0.72);
@@ -515,14 +548,17 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = laneCol;
-    ctx.globalAlpha = 0.38;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
+    ctx.fillStyle = laneCol;
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(0, 0, w, 6);
     ctx.globalAlpha = 1;
 
-    ctx.fillStyle = laneCol;
-    ctx.fillRect(0, 0, w, 7);
+    ctx.strokeStyle = laneCol;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 3, 3, w - 6, h - 6, 27);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
 
     const pad = 56;
 
@@ -620,6 +656,7 @@ function createTunnelBackTexture({ node, index, total, getPal }) {
     const backHint = 'Click card to flip back ↺';
     const bw = ctx.measureText(backHint).width;
     ctx.fillText(backHint, w - pad - bw, h - 38);
+    ctx.restore();
 
     tex.needsUpdate = true;
   }
@@ -771,17 +808,32 @@ function createCardBackTexture(getPal) {
 
   function draw() {
     const pal = getPal();
-    const isLight = pal.cardBgTop === '#ffffff';
+    const isLight = Boolean(pal.isLight);
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 24);
+    ctx.clip();
 
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, pal.cardBgTop);
-    bg.addColorStop(1, pal.cardBgBot);
+    bg.addColorStop(0, pal.cardBackTop);
+    bg.addColorStop(1, pal.cardBackBot);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    const ink = isLight ? 'rgba(17, 19, 24, 0.14)' : 'rgba(240, 241, 243, 0.12)';
-    const inkStrong = isLight ? 'rgba(17, 19, 24, 0.28)' : 'rgba(240, 241, 243, 0.24)';
+    // Subtle frosted glass sheen across the translucent back pane
+    const sheen = ctx.createLinearGradient(0, 0, w, h * 0.85);
+    sheen.addColorStop(0.0, pal.cardGlassSheen);
+    sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h);
+
+    const ink = isLight ? 'rgba(22, 25, 32, 0.22)' : 'rgba(240, 242, 246, 0.18)';
+    const inkStrong = isLight ? 'rgba(22, 25, 32, 0.44)' : 'rgba(240, 242, 246, 0.40)';
+
+    ctx.strokeStyle = pal.cardBorder;
+    ctx.lineWidth = 2;
+    drawRoundedRect(ctx, 3, 3, w - 6, h - 6, 23);
+    ctx.stroke();
 
     // Architectural inset border frame
     ctx.strokeStyle = ink;
@@ -822,6 +874,7 @@ function createCardBackTexture(getPal) {
     ctx.fillText('M', mx, my + 2);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+    ctx.restore();
 
     tex.needsUpdate = true;
   }
@@ -903,7 +956,7 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     } else if (loadedImages.get(animatedSrc) || (imageSrc && loadedImages.get(imageSrc))) {
       const im = loadedImages.get(animatedSrc) || loadedImages.get(imageSrc);
       if (containImage) {
-        ctx.fillStyle = pal.cardBgTop === '#ffffff' ? '#ffffff' : '#f1f3f5';
+        ctx.fillStyle = pal.isLight ? '#faf9f5' : '#f1f3f5';
         ctx.fillRect(imgX, imgY, imgW, imgH);
         drawContainImage(ctx, im, imgX + 14, imgY + 14, imgW - 28, imgH - 28);
       } else {
@@ -912,7 +965,7 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
         drawCoverImage(ctx, im, imgX, imgY, imgW, imgH, Boolean(coverTop));
       }
     } else {
-      ctx.fillStyle = pal.cardBgTop === '#ffffff' ? '#eceef1' : '#181b21';
+      ctx.fillStyle = pal.isLight ? '#eae6de' : '#181b21';
       ctx.fillRect(imgX, imgY, imgW, imgH);
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
       ctx.lineWidth = 1.5;
@@ -951,6 +1004,9 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     const w = maxWidth;
     const h = maxHeight;
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    drawRoundedRect(ctx, 2, 2, w - 4, h - 4, 24);
+    ctx.clip();
 
     const bg = ctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, pal.cardBgTop);
@@ -958,15 +1014,18 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    const sheen = ctx.createRadialGradient(w * 0.22, 0, 20, w * 0.22, 0, w * 0.92);
-    sheen.addColorStop(0, isGrayscale ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.06)');
-    sheen.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    // Subtle frosted diagonal glass specular sheen
+    const sheen = ctx.createLinearGradient(0, 0, w * 0.9, h * 0.65);
+    sheen.addColorStop(0.0, pal.cardGlassSheen);
+    sheen.addColorStop(0.38, 'rgba(255, 255, 255, 0)');
+    sheen.addColorStop(1.0, 'rgba(255, 255, 255, 0)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, w, h);
 
     ctx.strokeStyle = pal.cardBorder;
     ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
+    drawRoundedRect(ctx, 3, 3, w - 6, h - 6, 23);
+    ctx.stroke();
 
     drawImageAreaInto(ctx, targetTex, isGrayscale);
 
@@ -1009,6 +1068,7 @@ function createCardPlateTexture({ kicker, title, meta, imageSrc, imageGrid, anim
     const openLabel = 'OPEN →';
     const ow = ctx.measureText(openLabel).width;
     ctx.fillText(openLabel, w - pad - ow, h - 48);
+    ctx.restore();
 
     targetTex.needsUpdate = true;
   }
@@ -1346,7 +1406,7 @@ export async function mount3DMode({
   const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.2, 260);
 
   let isAlt = isAltInit();
-  renderer.toneMappingExposure = isAlt ? 1.05 : 1.06;
+  renderer.toneMappingExposure = isAlt ? 1.02 : 1.06;
   let envRT = createStudioEnvironment(renderer, isAlt);
   scene.environment = envRT.texture;
   scene.background = new THREE.Color(getPalette(isAlt).bg);
@@ -2108,11 +2168,21 @@ export async function mount3DMode({
   const tunnelGates = [];
   const puckSepGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.018, 32);
   const puckGeo = new THREE.CylinderGeometry(0.175, 0.19, 0.05, 32);
-  const baseDiscGeo = new THREE.CylinderGeometry(0.12, 0.15, 0.036, 24);
-  const steleFrameMatBase = new THREE.MeshStandardMaterial({
-    color: getPalette(isAlt).frame,
-    roughness: 0.38,
-    metalness: 0.5,
+  const baseDiscGeo = new THREE.CylinderGeometry(0.11, 0.135, 0.024, 24);
+  const stelePostGeo = new THREE.CylinderGeometry(0.019, 0.026, 1.38, 16);
+  const steleGlassGeo = new THREE.BoxGeometry(1.76, 1.24, 0.034);
+  const steleEdgeGeo = new THREE.EdgesGeometry(steleGlassGeo);
+  const steleFaceGeo = new THREE.PlaneGeometry(1.68, 1.16);
+  const steleGlassBaseMat = new THREE.MeshPhysicalMaterial({
+    color: isAlt ? 0xffffff : 0x9ab0ca,
+    transparent: true,
+    opacity: isAlt ? 0.28 : 0.20,
+    roughness: 0.14,
+    metalness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    reflectivity: 0.9,
+    depthWrite: false,
   });
 
   TRAJECTORY_NODES.forEach((node, idx) => {
@@ -2200,35 +2270,46 @@ export async function mount3DMode({
     steleMetalMat.opacity = 1;
 
     const baseDisc = new THREE.Mesh(baseDiscGeo, steleMetalMat);
-    baseDisc.position.set(steleX, FLOOR_DECK_TOP + 0.018, 0);
+    baseDisc.position.set(steleX, FLOOR_DECK_TOP + 0.012, 0);
     baseDisc.receiveShadow = true;
     gateGroup.add(baseDisc);
 
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.38, 16), steleMetalMat);
+    const post = new THREE.Mesh(stelePostGeo, steleMetalMat);
     post.position.set(steleX, FLOOR_DECK_TOP + 0.71, 0);
     post.castShadow = true;
     gateGroup.add(post);
 
-    const steleHousingMat = steleFrameMatBase.clone();
-    steleHousingMat.transparent = true;
-    steleHousingMat.opacity = 1;
+    // Translucent frosted architectural glass slab + delicate specular hairline rim
+    const steleHousingMat = steleGlassBaseMat.clone();
+    const steleBaseGlassOp = isAlt ? 0.28 : 0.20;
+    steleHousingMat.opacity = steleBaseGlassOp;
 
-    const steleHousing = new THREE.Mesh(new THREE.BoxGeometry(1.74, 1.22, 0.07), steleHousingMat);
-    steleHousing.castShadow = true;
+    const steleHousing = new THREE.Mesh(steleGlassGeo, steleHousingMat);
+    steleHousing.castShadow = false;
     steleGroup.add(steleHousing);
+
+    const steleEdgeMat = new THREE.LineBasicMaterial({
+      color: isAlt ? 0x8f98a6 : 0xdce4f0,
+      transparent: true,
+      opacity: isAlt ? 0.42 : 0.38,
+      depthWrite: false,
+    });
+    const steleEdgeLines = new THREE.LineSegments(steleEdgeGeo, steleEdgeMat);
+    steleGroup.add(steleEdgeLines);
 
     const steleFaceMat = new THREE.MeshStandardMaterial({
       map: plate.texture,
       emissive: 0xffffff,
       emissiveMap: plate.texture,
-      emissiveIntensity: isAlt ? 0.14 : 0.24,
-      roughness: 0.58,
-      metalness: 0.0,
+      emissiveIntensity: isAlt ? 0.08 : 0.18,
+      roughness: 0.26,
+      metalness: 0.02,
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.96,
+      depthWrite: false,
     });
-    const steleFace = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 1.14), steleFaceMat);
-    steleFace.position.z = 0.039;
+    const steleFace = new THREE.Mesh(steleFaceGeo, steleFaceMat);
+    steleFace.position.z = 0.020;
     steleFace.receiveShadow = false;
     steleFace.userData = {
       interactive: true,
@@ -2247,14 +2328,15 @@ export async function mount3DMode({
       map: backPlate.texture,
       emissive: 0xffffff,
       emissiveMap: backPlate.texture,
-      emissiveIntensity: isAlt ? 0.16 : 0.34,
-      roughness: 0.58,
-      metalness: 0.0,
+      emissiveIntensity: isAlt ? 0.08 : 0.22,
+      roughness: 0.26,
+      metalness: 0.02,
       transparent: true,
-      opacity: 0.99,
+      opacity: 0.98,
+      depthWrite: false,
     });
-    const steleBack = new THREE.Mesh(new THREE.PlaneGeometry(1.66, 1.14), steleBackMat);
-    steleBack.position.z = -0.039;
+    const steleBack = new THREE.Mesh(steleFaceGeo, steleBackMat);
+    steleBack.position.z = -0.020;
     steleBack.rotation.y = Math.PI;
     steleBack.receiveShadow = false;
     steleBack.userData = {
@@ -2282,6 +2364,7 @@ export async function mount3DMode({
       steleGroup,
       steleMetalMat,
       steleHousingMat,
+      steleEdgeMat,
       steleFaceMat,
       steleBackMat,
       baseYaw,
@@ -2294,7 +2377,7 @@ export async function mount3DMode({
   });
 
   themeUpdaters.push((pal, alt) => {
-    steleFrameMatBase.color.setHex(pal.frame);
+    steleGlassBaseMat.color.setHex(alt ? 0xffffff : 0x9ab0ca);
     sepRingMats.forEach(m => m.color.setHex(pal.walkway));
     tunnelRailMeshes.forEach(item => {
       const c = pal.lanes[item.group] || 0x4e9e82;
@@ -2308,9 +2391,10 @@ export async function mount3DMode({
       g.markerMat.color.setHex(c);
       g.markerMat.emissive.setHex(c);
       g.steleMetalMat.color.setHex(pal.metal);
-      g.steleHousingMat.color.setHex(pal.frame);
-      g.steleFaceMat.emissiveIntensity = alt ? 0.14 : 0.24;
-      g.steleBackMat.emissiveIntensity = alt ? 0.16 : 0.34;
+      g.steleHousingMat.color.setHex(alt ? 0xffffff : 0x9ab0ca);
+      g.steleEdgeMat.color.setHex(alt ? 0x8f98a6 : 0xdce4f0);
+      g.steleFaceMat.emissiveIntensity = alt ? 0.08 : 0.18;
+      g.steleBackMat.emissiveIntensity = alt ? 0.08 : 0.22;
     });
   });
 
@@ -2575,17 +2659,17 @@ export async function mount3DMode({
 
   themeUpdaters.push((pal, alt) => {
     aboutRingMat.color.setHex(pal.ringColor);
-    aboutRingMat.opacity = alt ? 0.42 : 0.40;
+    aboutRingMat.opacity = alt ? 0.46 : 0.40;
     aboutDagLineMat.color.setHex(pal.wireColor);
-    aboutDagLineMat.opacity = alt ? 0.22 : 0.26;
-    portraitBackingMat.color.setHex(alt ? 0xe5e7eb : 0x16191f);
+    aboutDagLineMat.opacity = alt ? 0.24 : 0.26;
+    portraitBackingMat.color.setHex(alt ? 0xefece6 : 0x16191f);
     portraitBackingMat.opacity = 1;
     aboutStemMat.color.setHex(pal.metal);
     portraitBezelMat.color.setHex(pal.metal);
-    plinthAuraMat.opacity = alt ? 0.72 : 0.55;
-    avatarRimPoint.color.setHex(alt ? 0xffffff : 0xf0eee8);
-    avatarRimPoint.intensity = alt ? 0.38 : 0.72;
-    avatarMat.emissiveIntensity = (alt ? 0.14 : 0.24) + avatarHoverBlend * 0.06;
+    plinthAuraMat.opacity = alt ? 0.36 : 0.55;
+    avatarRimPoint.color.setHex(alt ? 0xfffaf2 : 0xf0eee8);
+    avatarRimPoint.intensity = alt ? 0.32 : 0.72;
+    avatarMat.emissiveIntensity = (alt ? 0.10 : 0.24) + avatarHoverBlend * 0.06;
   });
 
   // =========================================================================
@@ -2649,7 +2733,7 @@ export async function mount3DMode({
   disposableTex.push(portalGlowTex);
   const portalGlowMat = new THREE.MeshBasicMaterial({
     map: portalGlowTex,
-    color: isAlt ? 0xf6f5f0 : 0xf4f2ec,
+    color: isAlt ? 0xfbf9f5 : 0xf4f2ec,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -2662,9 +2746,9 @@ export async function mount3DMode({
   // Subtle concentric depth rings that rise & expand past the lens as the camera flies through the circle
   const portalRings = [];
   [0.72, 1.55, 2.65, 3.85].forEach((rad, i) => {
-    const baseOp = isAlt ? (0.44 - i * 0.06) : (0.52 - i * 0.07);
+    const baseOp = isAlt ? (0.48 - i * 0.06) : (0.52 - i * 0.07);
     const prMat = new THREE.MeshBasicMaterial({
-      color: isAlt ? 0x64748b : 0xdce4f2,
+      color: isAlt ? 0x7c8694 : 0xdce4f2,
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -2679,14 +2763,14 @@ export async function mount3DMode({
 
   galleryGroup.add(tableBaseFoot, tableColumn, tableTop, tableRim, tableInlay, tableCenterBoss, portalGroup);
   themeUpdaters.push((pal, alt) => {
-    portalGlowMat.color.setHex(alt ? 0xf6f5f0 : 0xf4f2ec);
+    portalGlowMat.color.setHex(alt ? 0xfbf9f5 : 0xf4f2ec);
     portalGlowMat.blending = alt ? THREE.NormalBlending : THREE.AdditiveBlending;
     portalGlowMat.needsUpdate = true;
     portalRings.forEach((pr, i) => {
-      pr.mat.color.setHex(alt ? 0x64748b : 0xdce4f2);
+      pr.mat.color.setHex(alt ? 0x7c8694 : 0xdce4f2);
       pr.mat.blending = alt ? THREE.NormalBlending : THREE.AdditiveBlending;
       pr.mat.needsUpdate = true;
-      pr.baseOp = alt ? (0.44 - i * 0.06) : (0.52 - i * 0.07);
+      pr.baseOp = alt ? (0.48 - i * 0.06) : (0.52 - i * 0.07);
     });
     void pal;
   });
@@ -2716,57 +2800,80 @@ export async function mount3DMode({
     blog: blogMeshes,
   };
 
-  const frameMat = new THREE.MeshStandardMaterial({
+  const glassCardBaseMat = new THREE.MeshPhysicalMaterial({
     color: getPalette(isAlt).frame,
-    roughness: 0.36,
-    metalness: 0.65,
+    transparent: true,
+    opacity: isAlt ? 0.30 : 0.22,
+    roughness: 0.13,
+    metalness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    reflectivity: 0.9,
+    depthWrite: false,
   });
-  themeUpdaters.push((pal) => {
-    frameMat.color.setHex(pal.frame);
+  themeUpdaters.push((pal, alt) => {
+    glassCardBaseMat.color.setHex(pal.frame);
+    glassCardBaseMat.opacity = alt ? 0.30 : 0.22;
   });
 
   const sharedCardBack = createCardBackTexture(() => getPalette(isAlt));
   plateTextures.push(sharedCardBack);
 
-  function buildFloatingCard({ width, height, depth = 0.16, plate, userData }) {
+  function buildFloatingCard({ width, height, depth = 0.048, plate, userData }) {
     const group = new THREE.Group();
-    const housingMat = frameMat.clone();
-    const accentMat = trimMat.clone();
+    const housingMat = glassCardBaseMat.clone();
+    const edgeMat = new THREE.LineBasicMaterial({
+      color: isAlt ? 0x8f98a6 : 0xdce4f0,
+      transparent: true,
+      opacity: isAlt ? 0.44 : 0.40,
+      depthWrite: false,
+    });
+    const accentMat = new THREE.MeshBasicMaterial({
+      color: getPalette(isAlt).frameTrim,
+      transparent: true,
+      opacity: isAlt ? 0.48 : 0.42,
+      depthWrite: false,
+    });
     const backMat = new THREE.MeshStandardMaterial({
       map: sharedCardBack.texture,
-      roughness: 0.52,
-      metalness: 0.18,
+      roughness: 0.26,
+      metalness: 0.04,
       transparent: true,
-      opacity: 1,
+      opacity: 0.96,
+      depthWrite: false,
     });
-    housingMat.transparent = true;
-    accentMat.transparent = true;
 
-    const housing = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), housingMat);
-    housing.castShadow = true;
+    // Thin translucent frosted glass slab + delicate specular hairline bevel
+    const housingGeo = new THREE.BoxGeometry(width, height, depth);
+    const housing = new THREE.Mesh(housingGeo, housingMat);
+    housing.castShadow = false;
     housing.userData = { ...userData, parentGroup: group };
     group.add(housing);
 
-    const accentBar = new THREE.Mesh(new THREE.BoxGeometry(width * 0.92, 0.045, depth + 0.016), accentMat);
-    accentBar.position.y = -height / 2 + 0.025;
+    const edgeLines = new THREE.LineSegments(new THREE.EdgesGeometry(housingGeo), edgeMat);
+    group.add(edgeLines);
+
+    const accentBar = new THREE.Mesh(new THREE.BoxGeometry(width * 0.88, 0.012, depth + 0.006), accentMat);
+    accentBar.position.y = -height / 2 + 0.012;
     accentBar.userData = { ...userData, parentGroup: group };
     group.add(accentBar);
 
     const faceGeo = new THREE.PlaneGeometry(width - 0.14, height - 0.16);
 
-    // Default resting face: true grayscale B&W image
+    // Default resting face: true grayscale B&W artwork over translucent frosted glass canvas
     const grayMat = new THREE.MeshStandardMaterial({
       map: plate.texGray,
       emissive: 0xffffff,
       emissiveMap: plate.texGray,
-      emissiveIntensity: isAlt ? 0.14 : 0.08,
-      roughness: 0.36,
-      metalness: 0.04,
+      emissiveIntensity: isAlt ? 0.08 : 0.10,
+      roughness: 0.26,
+      metalness: 0.02,
       transparent: true,
-      opacity: 1,
+      opacity: 0.98,
+      depthWrite: false,
     });
     const faceGray = new THREE.Mesh(faceGeo, grayMat);
-    faceGray.position.z = depth / 2 + 0.005;
+    faceGray.position.z = depth / 2 + 0.004;
     faceGray.userData = { ...userData, parentGroup: group };
     group.add(faceGray);
     clickable.push(faceGray, housing, accentBar);
@@ -2776,27 +2883,35 @@ export async function mount3DMode({
       map: plate.texColor,
       emissive: 0xffffff,
       emissiveMap: plate.texColor,
-      emissiveIntensity: isAlt ? 0.16 : 0.10,
-      roughness: 0.32,
-      metalness: 0.04,
+      emissiveIntensity: isAlt ? 0.10 : 0.12,
+      roughness: 0.24,
+      metalness: 0.02,
       transparent: true,
       opacity: 0,
       depthWrite: false,
     });
     const faceColor = new THREE.Mesh(faceGeo, colorMat);
-    faceColor.position.z = depth / 2 + 0.008;
+    faceColor.position.z = depth / 2 + 0.007;
     faceColor.userData = { ...userData, parentGroup: group };
     group.add(faceColor);
 
-    const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.16, height - 0.18), backMat);
+    const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(width - 0.14, height - 0.16), backMat);
     backPlate.rotation.y = Math.PI;
-    backPlate.position.z = -depth / 2 - 0.005;
+    backPlate.position.z = -depth / 2 - 0.004;
     group.add(backPlate);
+
+    const fadeEntries = [
+      { mat: housingMat, baseOp: isAlt ? 0.30 : 0.22 },
+      { mat: edgeMat, baseOp: isAlt ? 0.44 : 0.40, hoverBoost: 0.34 },
+      { mat: accentMat, baseOp: isAlt ? 0.48 : 0.42, hoverBoost: 0.32 },
+      { mat: backMat, baseOp: 0.96 },
+      { mat: grayMat, baseOp: 0.98 },
+    ];
 
     group.userData = {
       ...userData,
       plate,
-      fadeMats: [housingMat, accentMat, backMat, grayMat],
+      fadeEntries,
       grayMat,
       colorMat,
       hoverBlend: 0,
@@ -2805,10 +2920,13 @@ export async function mount3DMode({
     };
     themeUpdaters.push((pal, alt) => {
       housingMat.color.setHex(pal.frame);
+      fadeEntries[0].baseOp = alt ? 0.30 : 0.22;
+      edgeMat.color.setHex(alt ? 0x8f98a6 : 0xdce4f0);
+      fadeEntries[1].baseOp = alt ? 0.44 : 0.40;
       accentMat.color.setHex(pal.frameTrim);
-      accentMat.emissive.setHex(pal.frameTrim);
-      grayMat.emissiveIntensity = alt ? 0.14 : 0.08;
-      colorMat.emissiveIntensity = alt ? 0.16 : 0.10;
+      fadeEntries[2].baseOp = alt ? 0.48 : 0.42;
+      grayMat.emissiveIntensity = alt ? 0.08 : 0.10;
+      colorMat.emissiveIntensity = alt ? 0.10 : 0.12;
     });
     return { group, face: faceGray };
   }
@@ -2854,7 +2972,7 @@ export async function mount3DMode({
       const { group } = buildFloatingCard({
         width,
         height,
-        depth: 0.16,
+        depth: 0.048,
         plate,
         userData: {
           interactive: true,
@@ -3859,8 +3977,8 @@ export async function mount3DMode({
 
   const spaceStartDark = new THREE.Color(0x0c0e14);
   const spaceEndDark = new THREE.Color(0x020306);
-  const spaceStartLight = new THREE.Color(0xe6e7ea);
-  const spaceEndLight = new THREE.Color(0xc9ced6);
+  const spaceStartLight = new THREE.Color(0xf0ede6);
+  const spaceEndLight = new THREE.Color(0xd8dce3);
   const tmpSpaceCol = new THREE.Color();
 
   function syncStageVisibility(zone) {
@@ -3910,16 +4028,14 @@ export async function mount3DMode({
         ? THREE.MathUtils.clamp(0.58 + Math.max(0, facing + 0.45) * 0.46, 0.56, 1)
         : THREE.MathUtils.clamp(0.34 + Math.max(0, facing + 0.18) * 0.74, 0.34, 1);
       const finalAlpha = dirAlpha * fadeMul;
-      const dw = finalAlpha > 0.48;
-
-      if (g.userData.fadeMats) {
-        g.userData.fadeMats.forEach(m => {
-          m.opacity = finalAlpha;
-          m.depthWrite = dw;
+      if (g.userData.fadeEntries) {
+        g.userData.fadeEntries.forEach(entry => {
+          const boost = entry.hoverBoost ? entry.hoverBoost * g.userData.hoverBlend : 0;
+          entry.mat.opacity = Math.min(1, entry.baseOp + boost) * finalAlpha;
         });
       }
       if (g.userData.colorMat) {
-        g.userData.colorMat.opacity = finalAlpha * g.userData.hoverBlend;
+        g.userData.colorMat.opacity = 0.98 * finalAlpha * g.userData.hoverBlend;
       }
       if (!isReduced && galleryGroup.visible && fadeMul > 0.05 && g.userData.plate && g.userData.plate.hasAnimatedGif()) {
         const colOp = g.userData.colorMat ? g.userData.colorMat.opacity : 0;
@@ -4359,7 +4475,7 @@ export async function mount3DMode({
   function setTheme(nextAlt) {
     isAlt = Boolean(nextAlt);
     const pal = getPalette(isAlt);
-    renderer.toneMappingExposure = isAlt ? 1.06 : 1.08;
+    renderer.toneMappingExposure = isAlt ? 1.02 : 1.08;
     scene.background.setHex(pal.bg);
     scene.fog.color.setHex(pal.fog);
     if (currentZone !== 'trajectory') scene.fog.density = isAlt ? 0.0065 : 0.022;
@@ -5222,13 +5338,13 @@ export async function mount3DMode({
       g.markerMat.emissiveIntensity = (0.14 + near * 0.5) * filterFade;
       g.steleMetalMat.opacity = filterFade;
       g.steleMetalMat.depthWrite = writeDepth;
-      g.steleHousingMat.opacity = filterFade;
-      g.steleHousingMat.depthWrite = writeDepth;
-      const faceAlpha = (dist < 4.5 ? 0.98 : Math.max(0.28, 1 - (dist - 4.5) * 0.15)) * filterFade;
+      const glassRestOp = isAlt ? 0.28 : 0.20;
+      const glassFlipOp = isAlt ? 0.72 : 0.58;
+      g.steleHousingMat.opacity = THREE.MathUtils.lerp(glassRestOp, glassFlipOp, eFlip) * filterFade;
+      g.steleEdgeMat.opacity = ((isAlt ? 0.42 : 0.38) + near * 0.28 + eFlip * 0.16) * filterFade;
+      const faceAlpha = (dist < 4.5 ? 0.96 : Math.max(0.32, 1 - (dist - 4.5) * 0.14)) * filterFade;
       g.steleFaceMat.opacity = faceAlpha;
-      g.steleFaceMat.depthWrite = writeDepth;
-      g.steleBackMat.opacity = (g.flipped ? 1.0 : faceAlpha);
-      g.steleBackMat.depthWrite = writeDepth || g.flipped;
+      g.steleBackMat.opacity = (g.flipped ? 0.98 : faceAlpha);
 
       const isHov = hoveredObj === g.marker || hoveredObj?.userData?.node?.id === g.node.id;
       const goalScale = isHov ? 1.24 : 1 + near * 0.18;

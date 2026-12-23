@@ -2,7 +2,7 @@
 (function(){
   const STYLE_KEY = 'site-style';
   const THEME_KEY = 'theme';
-  const MODE_3D_VER = '20261223h';
+  const MODE_3D_VER = '20261223i';
   const RETRO_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=VT323&display=swap';
   const INITIAL_PAGE_PATH = window.location.pathname;
   const INITIAL_PAGE_TITLE = document.title;
